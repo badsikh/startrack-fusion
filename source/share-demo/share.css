@@ -1,0 +1,4 @@
+html,body,#app{margin:0;width:100%;height:100%;background:#080f16}
+.share-role-note{color:var(--muted);font-size:13px;line-height:1.65;margin:7px 0 20px!important}
+.gs-agent-card h2{margin-top:16px}
+.gs-agent-card p{min-height:0}

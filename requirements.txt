@@ -1,0 +1,7 @@
+qwenpaw==2.0.1
+-r requirements-planning.txt
+scipy
+PyYAML
+requests
+httpx
+deap

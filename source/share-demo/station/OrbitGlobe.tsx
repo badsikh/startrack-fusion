@@ -1,0 +1,482 @@
+import { useLayoutEffect, useRef } from "react";
+import { createEarthSurface, loadEarthImage } from "./earthSurface";
+import "./orbit-globe.css";
+
+export type GlobeSatellite = {
+  id: string;
+  name: string;
+  inclination: number;
+  period: number;
+  phase: number;
+  altitude: number;
+  color: string;
+};
+
+type GlobeProps = {
+  satellites: GlobeSatellite[];
+  selectedId: string;
+  onSelect: (id: string) => void;
+  time: number;
+  showOrbits: boolean;
+  resetKey: number;
+  zoom: number;
+};
+
+const DEG = Math.PI / 180;
+const TAU = Math.PI * 2;
+const INITIAL_LON = 118 * DEG;
+const INITIAL_LAT = 17 * DEG;
+// Illustrative ascending nodes for the six demo assets, independent of the camera.
+const NODES: Record<string, number> = {
+  "TS-1": 170,
+  "TS-2": -86,
+  "TS-3": 290,
+  "TX-1": 113,
+  "TX-2": 255,
+  "YG-1": 35,
+};
+const GOLD = "#eecc80";
+type Point3 = { x: number; y: number; z: number };
+type Marker = {
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  side: number;
+  labelY: number;
+};
+
+function pathFor(sat: GlobeSatellite, index: number, time: number) {
+  // Orbit heights are exaggerated uniformly so adjacent low orbits remain legible.
+  const radius = 1 + (2.8 * Math.max(0, sat.altitude)) / 6371;
+  const node =
+    (NODES[sat.id] ?? index * 137.5 + 90) * DEG - (TAU * time) / 86164;
+  const tilt = sat.inclination * DEG;
+  const sn = Math.sin(node),
+    cn = Math.cos(node);
+  const st = Math.sin(tilt),
+    ct = Math.cos(tilt);
+  return (phase: number): Point3 => {
+    const a = radius * Math.cos(phase),
+      b = radius * Math.sin(phase);
+    return { x: sn * a + cn * ct * b, y: b * st, z: cn * a - sn * ct * b };
+  };
+}
+
+function camera(lon: number, lat: number) {
+  const sl = Math.sin(lon),
+    cl = Math.cos(lon),
+    sp = Math.sin(lat),
+    cp = Math.cos(lat);
+  return ({ x, y, z }: Point3): Point3 => {
+    const depth = x * sl + z * cl;
+    return {
+      x: x * cl - z * sl,
+      y: y * cp - depth * sp,
+      z: y * sp + depth * cp,
+    };
+  };
+}
+
+const stars = (() => {
+  let seed = 71391;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  return Array.from({ length: 148 }, () => [
+    random(),
+    random(),
+    random(),
+    random(),
+  ]);
+})();
+
+function drawStars(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+) {
+  const count = Math.min(stars.length, Math.round((width * height) / 3300));
+  for (let i = 0; i < count; i++) {
+    const [u, v, strength, tone] = stars[i];
+    const x = u * width,
+      y = v * height;
+    ctx.beginPath();
+    ctx.fillStyle =
+      tone < 0.24
+        ? `rgba(209,207,180,${0.22 + strength * 0.52})`
+        : `rgba(167,201,221,${0.16 + strength * 0.65})`;
+    ctx.arc(x, y, 0.34 + strength ** 3 * 0.73, 0, TAU);
+    ctx.fill();
+  }
+}
+
+function drawArc(
+  ctx: CanvasRenderingContext2D,
+  points: Point3[],
+  front: boolean,
+  x: number,
+  y: number,
+  radius: number,
+) {
+  ctx.beginPath();
+  const first = points[0];
+  if (!first) return;
+  const visible = (point: Point3) => front ? point.z >= 0 : point.z <= 0;
+  if (visible(first)) ctx.moveTo(x + first.x * radius, y - first.y * radius);
+  for (let i = 1; i < points.length; i++) {
+    const previous = points[i - 1], next = points[i];
+    const enters = visible(next), leaves = visible(previous);
+    if (enters !== leaves) {
+      const t = previous.z / (previous.z - next.z);
+      const px = x + (previous.x + (next.x - previous.x) * t) * radius;
+      const py = y - (previous.y + (next.y - previous.y) * t) * radius;
+      if (enters) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    if (enters) ctx.lineTo(x + next.x * radius, y - next.y * radius);
+  }
+  ctx.stroke();
+}
+
+function atmosphere(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+) {
+  const glow = ctx.createRadialGradient(x, y, r * 0.97, x, y, r * 1.12);
+  glow.addColorStop(0, "rgba(55,153,243,.37)");
+  glow.addColorStop(0.22, "rgba(34,117,207,.16)");
+  glow.addColorStop(0.55, "rgba(24,95,169,.062)");
+  glow.addColorStop(1, "rgba(18,70,130,0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - r * 1.12, y - r * 1.12, r * 2.24, r * 2.24);
+}
+
+function globeScene(
+  root: HTMLDivElement,
+  canvas: HTMLCanvasElement,
+  current: () => GlobeProps,
+) {
+  const ctx = canvas.getContext("2d");
+  let lon = INITIAL_LON,
+    lat = INITIAL_LAT,
+    frame = 0,
+    closed = false;
+  let drag: {
+    id: number;
+    x: number;
+    y: number;
+    lon: number;
+    lat: number;
+  } | null = null;
+  let globe: ReturnType<typeof createEarthSurface> | undefined;
+  let lastReset = current().resetKey;
+  let radius = 150;
+
+  function draw() {
+    frame = 0;
+    if (closed || !ctx) return;
+    const { satellites, selectedId, showOrbits, time, zoom, resetKey } =
+      current();
+    if (resetKey !== lastReset) {
+      lon = INITIAL_LON;
+      lat = INITIAL_LAT;
+      lastReset = resetKey;
+      drag = null;
+      delete root.dataset.dragging;
+    }
+    const w = root.clientWidth,
+      h = root.clientHeight;
+    if (w < 2 || h < 2) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dw = Math.round(w * dpr),
+      dh = Math.round(h * dpr);
+    if (canvas.width !== dw || canvas.height !== dh) {
+      canvas.width = dw;
+      canvas.height = dh;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    drawStars(ctx, w, h);
+    const cx = w * 0.5,
+      cy = h * 0.49;
+    radius =
+      Math.min(w * 0.283, h * 0.35) * Math.max(0.55, Math.min(2.1, zoom));
+    const project = camera(lon, lat);
+    const trajectories = satellites.map((sat, i) => {
+      const path = pathFor(sat, i, time);
+      const phase =
+        sat.phase * DEG + (TAU * time) / (Math.max(1, sat.period) * 60);
+      const points = showOrbits
+        ? Array.from({ length: 193 }, (_, k) => project(path((k * TAU) / 192)))
+        : [];
+      return { sat, points, pos: project(path(phase)) };
+    });
+    ctx.save();
+    ctx.lineCap = "round";
+    if (showOrbits) {
+      for (const { sat, points } of trajectories) {
+        ctx.strokeStyle = sat.id === selectedId ? GOLD : sat.color;
+        ctx.globalAlpha = sat.id === selectedId ? 0.5 : 0.23;
+        ctx.lineWidth = sat.id === selectedId ? 1.1 : 0.72;
+        drawArc(ctx, points, false, cx, cy, radius);
+      }
+    }
+    ctx.globalAlpha = 1;
+    atmosphere(ctx, cx, cy, radius);
+    if (globe) {
+      const surface = globe.get(
+        Math.min(1000, Math.max(120, Math.ceil(radius * 2 * dpr))),
+        lon,
+        lat,
+      );
+      ctx.drawImage(surface, cx - radius, cy - radius, radius * 2, radius * 2);
+    } else {
+      // The local bitmap can still be decoding on the first frame.
+      const wash = ctx.createRadialGradient(
+        cx - radius * 0.35,
+        cy - radius * 0.36,
+        0,
+        cx,
+        cy,
+        radius,
+      );
+      wash.addColorStop(0, "#294f69");
+      wash.addColorStop(1, "#071320");
+      ctx.fillStyle = wash;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, TAU);
+      ctx.fill();
+    }
+    const edge = ctx.createLinearGradient(
+      cx - radius,
+      cy - radius,
+      cx + radius,
+      cy + radius,
+    );
+    edge.addColorStop(0, "rgba(141,219,255,.82)");
+    edge.addColorStop(0.53, "rgba(84,157,214,.48)");
+    edge.addColorStop(1, "rgba(53,99,139,.18)");
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = 1.12;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius - 0.35, 0, TAU);
+    ctx.stroke();
+    if (showOrbits) {
+      for (const { sat, points } of trajectories) {
+        ctx.strokeStyle = sat.id === selectedId ? GOLD : sat.color;
+        ctx.globalAlpha = sat.id === selectedId ? 0.86 : 0.57;
+        ctx.lineWidth = sat.id === selectedId ? 1.42 : 0.86;
+        drawArc(ctx, points, true, cx, cy, radius);
+      }
+    }
+    ctx.restore();
+
+    const active: Marker[] = [];
+    for (const { sat, pos } of trajectories) {
+      const x = cx + pos.x * radius,
+        y = cy - pos.y * radius;
+      if (
+        (pos.z < 0 && pos.x * pos.x + pos.y * pos.y < 1) ||
+        x < 10 ||
+        y < 10 ||
+        x > w - 10 ||
+        y > h - 10
+      )
+        continue;
+      let side = x >= cx ? 1 : -1;
+      if (x < 92) side = 1;
+      if (x > w - 92) side = -1;
+      active.push({
+        id: sat.id,
+        x,
+        y,
+        z: pos.z,
+        side,
+        labelY: Math.max(21, Math.min(h - 22, y - 8)),
+      });
+    }
+    // Reflow only labels sharing the same screen neighborhood.
+    for (const side of [-1, 1]) {
+      const occupied = active
+        .filter((p) => p.side === side)
+        .sort((a, b) => a.labelY - b.labelY);
+      for (let i = 1; i < occupied.length; i++) {
+        for (let j = 0; j < i; j++)
+          if (Math.abs(occupied[i].x - occupied[j].x) < 99)
+            occupied[i].labelY = Math.min(
+              h - 17,
+              Math.max(occupied[i].labelY, occupied[j].labelY + 24),
+            );
+      }
+    }
+    root
+      .querySelectorAll<HTMLButtonElement>("[data-satellite]")
+      .forEach((button) => {
+        const marker = active.find((p) => p.id === button.dataset.satellite);
+        button.hidden = !marker;
+        if (!marker) return;
+        const selected = marker.id === selectedId;
+        const offset = marker.side * (selected ? 32 : 24);
+        button.dataset.side = marker.side < 0 ? "left" : "right";
+        button.style.left = `${marker.x}px`;
+        button.style.top = `${marker.y}px`;
+        button.style.setProperty("--label-x", `${offset}px`);
+        button.style.setProperty("--label-y", `${marker.labelY - marker.y}px`);
+        button.style.zIndex = selected ? "5" : String(marker.z > 0 ? 3 : 2);
+        ctx.strokeStyle = selected
+          ? "rgba(241,206,137,.78)"
+          : "rgba(153,199,212,.42)";
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(marker.x + marker.side * 9, marker.y - 1);
+        ctx.lineTo(marker.x + marker.side * 17, marker.labelY);
+        ctx.lineTo(marker.x + offset, marker.labelY);
+        ctx.stroke();
+      });
+  }
+  function requestDraw() {
+    if (!closed && !frame) frame = requestAnimationFrame(draw);
+  }
+  if (ctx) {
+    void loadEarthImage()
+      .then((image) => {
+        if (closed) return;
+        globe = createEarthSurface(image);
+        requestDraw();
+      })
+      .catch(() => {
+        root.dataset.fallback = "true";
+      });
+  } else root.dataset.fallback = "true";
+  const observer = new ResizeObserver(requestDraw);
+  observer.observe(root);
+  const down = (e: PointerEvent) => {
+    if (e.button !== 0 || (e.target as HTMLElement).closest("button") || drag)
+      return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lon, lat };
+    root.setPointerCapture(e.pointerId);
+    root.dataset.dragging = "true";
+  };
+  const move = (e: PointerEvent) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    lon = drag.lon - (e.clientX - drag.x) / Math.max(50, radius);
+    lat = Math.max(
+      -1.49,
+      Math.min(1.49, drag.lat + (e.clientY - drag.y) / Math.max(50, radius)),
+    );
+    requestDraw();
+  };
+  const up = (e: PointerEvent) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    drag = null;
+    delete root.dataset.dragging;
+  };
+  const key = (e: KeyboardEvent) => {
+    if (e.target !== root) return;
+    if (e.key === "ArrowRight") lon += 0.12;
+    else if (e.key === "ArrowLeft") lon -= 0.12;
+    else if (e.key === "ArrowUp") lat = Math.min(1.49, lat + 0.12);
+    else if (e.key === "ArrowDown") lat = Math.max(-1.49, lat - 0.12);
+    else return;
+    e.preventDefault();
+    requestDraw();
+  };
+  root.addEventListener("pointerdown", down);
+  root.addEventListener("pointermove", move);
+  root.addEventListener("lostpointercapture", up);
+  root.addEventListener("pointerup", up);
+  root.addEventListener("pointercancel", up);
+  root.addEventListener("keydown", key);
+  requestDraw();
+  return {
+    requestDraw,
+    release() {
+      closed = true;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      globe?.release();
+      root.removeEventListener("pointerdown", down);
+      root.removeEventListener("pointermove", move);
+      root.removeEventListener("lostpointercapture", up);
+      root.removeEventListener("pointerup", up);
+      root.removeEventListener("pointercancel", up);
+      root.removeEventListener("keydown", key);
+    },
+  };
+}
+
+function SatelliteGlyph() {
+  return (
+    <svg className="zju-orbit-icon" viewBox="-13 -10 26 20" aria-hidden="true">
+      <g
+        transform="rotate(-25)"
+        stroke="currentColor"
+        strokeWidth="1.05"
+        strokeLinejoin="round"
+      >
+        <path d="M-6 0H6 M0-4v-2" />
+        <path
+          d="M-10.8-3.1h6v6.2h-6z M4.8-3.1h6v6.2h-6z"
+          fill="currentColor"
+          fillOpacity=".36"
+        />
+        <path d="M-7.8-3v6 M7.8-3v6 M-10.4 0h5.2 M5.2 0h5.2" strokeWidth=".6" />
+        <path d="M-2.6-3.4h5.2v6.8h-5.2z" fill="currentColor" />
+      </g>
+    </svg>
+  );
+}
+
+export default function OrbitGlobe(props: GlobeProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const latest = useRef(props);
+  const scene = useRef<ReturnType<typeof globeScene> | null>(null);
+  useLayoutEffect(() => {
+    scene.current = globeScene(
+      root.current!,
+      canvas.current!,
+      () => latest.current,
+    );
+    return () => {
+      scene.current?.release();
+      scene.current = null;
+    };
+  }, []);
+  useLayoutEffect(() => {
+    latest.current = props;
+    scene.current?.requestDraw();
+  }, [props]);
+  return (
+    <div
+      ref={root}
+      className="zju-orbit-globe"
+      role="group"
+      tabIndex={0}
+      aria-label="轨道地球视图，可拖动或使用方向键旋转。轨道高度按比例放大。"
+    >
+      <canvas aria-hidden="true" ref={canvas} />
+      {props.satellites.map((sat) => (
+        <button
+          key={sat.id}
+          data-satellite={sat.id}
+          hidden
+          type="button"
+          className="zju-orbit-marker"
+          aria-label={`选择${sat.name}（${sat.id}）`}
+          aria-pressed={sat.id === props.selectedId}
+          onClick={() => props.onSelect(sat.id)}
+        >
+          <SatelliteGlyph />
+          <span className="zju-orbit-label" aria-hidden="true">
+            {sat.id}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}

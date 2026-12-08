@@ -1,0 +1,67 @@
+Earth_Radius: 6378.0   #卫星投影到地面位置的参考地球半径
+LLA_dataset: 'dataset/task/LLA_dataset.xlsx'
+#输入
+input_type: 'LLM' #LLM,excel,remote_json,local_json
+LLA_coord: 'WGS84' #WGS84，GCJ-02(高德，腾讯，谷歌)
+#外推算法
+orb_propage: V1   #轨道外推算法选择,V1为调控tle外推,V2为孪生平台monga取数据,v3为国科大外推
+orb_repropage: False #HPOP重新外推，或采用保存的外推数据
+auto_matching_tle: True #是否自动匹配tle或手动指定tle_path
+orbit_determination_dir: '/tianhui/Embodied_AI_Sat/src/satellite_control/scripts/utils/orbit_run'
+# tle_path: "dataset/tle/2024-11-25 22:25:52仿真轨道.tle"
+tle_path: "dataset/update_tle/2025-12-23 02:53:03.txt"
+tle_type: 'tle'  #轨道外推tle数据来源，'tle'为北美防控，'koe'为国星遥测
+tle_saved_path: 'dataset/update_tle'
+koe_path: 'digital_twin_satellite_gym_util/satellites.json' #tle_type为＇koe＇时采用
+show_3Dpoint: True   #开启open3D,卫星轨迹显示
+show_map: True
+#仿真
+opensimulation: False  #是否开启仿真
+simulation_platform: V2 #仿真平台选择，V1为孪生平台，V2为blender
+state_info_from_simulation: True #True:从blender 读取，Ｆalse:从文件读取
+state_info_path: 'dataset/state_info.json' # 卫星状态
+#blender仿真
+blender_path: "/home/yuyuan/blender/blender-3.5.1-linux-x64/blender"    #blender 启动程序
+blender_model_path: "/home/yuyuan/blender/地球_v2.blend"  #模型文件
+opencamera: True  #是否打开仿真相机,执行拍摄位置撒点标记,照片采集
+simulation_acc: 100  #仿真加速倍数
+simulation_time_unit: 0.01 #仿真时间步长单元
+#孪生仿真
+simulation_platform_token : "" # configure a local service key  #simulation_platform=V1时采用，连接孪生平台的任务token
+simulation_platform_taskUuid : "CT03d36900001"  #simulation_platform=V1时采用，连接孪生平台的任务task Uuid
+#规划
+# task_path : 'dataset/task/task_plan_hangzhouzhan.json' #任务描述
+plan_time_start: '2025-11-27 23:00:00.000'  #规划开始时间utc时间
+planning_duration: 24 #规划时长，单位（小时）,云量api只支持２天
+plan_time_unit: 1  #规划时间精度1s
+#观测质量
+satellite_roll:
+  roll_velocity: 0.0035   # 侧摆速度，单位：弧度/s,0.2度/秒=0.0035弧度/s,最大机动角速度为 0.4°/s
+  max_roll_angle:  0.349 #0.1745   #卫星最大翻滚角,单位：弧度,5度＝0.0873，20度＝0.349，30度＝0.5236，不测摆下，10km幅宽对应侧摆0.573deg=0.01rad(和国星规划差0.18deg)
+solar_angle_threshold: 15 #允许的最小太阳角，太阳角小，拍摄质量差
+update_cloud: True #获取最新的云量信息或者使用原本的云量
+cloud_api: 2  #１:彩云api  2:和风api
+cloud_planning: True #规划考虑云量
+cloud_replanning: False  #是否打开云量重规划
+cloud_thickness_threshold: 0.5 #允许的最大云量等级
+point_duration: 6 #点目标拍摄时长（和国星规划差３秒）
+planning_save_path : '/output/commands_execute_online.json'
+planning_undo_save_path : '/output/commands_execute_online_undo.json'
+#重规划
+continue_task_plan: False #是否区域部分重归化
+continue_task_plan_file: 'output/tasks_continue.json' #重归化任务描述
+#星座描述
+connection_order: ['SCS-01-09', 'SCS-01-10', 'SCS-01-11', 'SCS-01-12', 'SCS-01-03', 'SCS-01-01', 'SCS-01-02', 'SCS-01-04', 'SCS-01-05', 'SCS-01-06', 'SCS-01-07', 'SCS-01-08']  #卫星连接顺序id['SCS-01-09', 'SCS-01-10', 'SCS-01-11', 'SCS-01-12', 'SCS-01-03', 'SCS-01-01', 'SCS-01-02', 'SCS-01-04', 'SCS-01-05', 'SCS-01-06', 'SCS-01-07', 'SCS-01-08']
+Observing_satellites: ['SCS-01-09', 'SCS-01-10', 'SCS-01-11', 'SCS-01-12', 'SCS-01-03', 'SCS-01-04', 'SCS-01-05', 'SCS-01-06', 'SCS-01-07', 'SCS-01-08']   #感算卫星id ['SCS-01-09', 'SCS-01-10', 'SCS-01-11', 'SCS-01-12', 'SCS-01-03', 'SCS-01-04', 'SCS-01-05', 'SCS-01-06', 'SCS-01-07', 'SCS-01-08']
+satellite_plan: 'SatelliteLinks_planning'  #规划器命名
+satellite_plan_id: 'SCS-01-01'  #执行规划的卫星
+#星地链接规划
+plan_ground_link: False
+ground_station :
+    # 3_Meter_Station:　
+    #     LLA: [30.27,119.86,46] #lat,lon,alt
+    #     minimum_elevation_angle: 10 #最小仰角
+    7_Meter_Station:
+        LLA: [30.26,119.89,31]
+        minimum_elevation_angle: 7 #最小仰角
+

@@ -1,0 +1,40 @@
+# Local credentials, agent configuration, and runtime data
+private/
+state/
+run/
+backups/
+sat_data/
+credentials.json
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+
+# Installed dependencies and generated output
+/lib/
+.venv/
+venv/
+node_modules/
+dist/
+/web/
+coverage/
+target/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+*.log
+*.sock
+*.sqlite*
+*.db
+.DS_Store
+
+# Orbital archives under teammate/skills are part of the shared project.
+# Local generated arrays and deployment bundles stay outside the repository.
+*.npy
+*.tle
+*.zip
+*.tar.gz

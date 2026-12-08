@@ -1,0 +1,247 @@
+/* The earth pin shares the globe's geographic projection, including drag and zoom. */
+.gs-shell .gs-map-pin {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translate(-4px, -50%);
+  background: transparent;
+  padding: 0;
+  white-space: nowrap;
+  color: #acffdf;
+}
+.gs-map-pin[hidden] {
+  display: none !important;
+}
+.gs-map-pin i {
+  width: 8px;
+  height: 8px;
+  background: #9af2cc;
+  border: 1px solid #12382c;
+  outline: 1px solid #a1eece;
+  box-shadow: 0 0 0 4px #74e8bc25;
+  border-radius: 50%;
+}
+.gs-map-pin span {
+  font: 500 11px/1.3 var(--mono);
+  padding: 3px 6px;
+  background: #0b2723dc;
+  border: 1px solid #507869;
+  border-radius: 4px;
+}
+.gs-plan-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.96fr) minmax(315px, 1fr);
+  gap: 17px;
+  align-items: stretch;
+}
+.gs-plan-globe {
+  display: flex;
+  flex-direction: column;
+}
+.gs-plan-globe .gs-scene {
+  min-height: 305px;
+}
+.gs-plan-reset {
+  position: absolute;
+  right: 17px;
+  top: 17px;
+}
+.gs-plan-transport {
+  min-height: 56px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 18px;
+  border-top: 1px solid var(--thin);
+}
+.gs-plan-transport input {
+  min-width: 35px;
+  flex: 1;
+  accent-color: var(--gold);
+}
+.gs-plan-transport span,
+.gs-plan-transport small {
+  color: var(--quiet);
+  font-size: 12px;
+}
+.gs-plan-transport time {
+  font: 12px var(--mono);
+  white-space: nowrap;
+}
+.gs-plan-request form {
+  padding: 17px 21px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gs-plan-request label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #cedadf;
+  font-weight: 550;
+}
+.gs-plan-request label small {
+  margin-left: auto;
+  color: var(--quiet);
+  font-size: 11px;
+  font-weight: 400;
+}
+.gs-plan-request textarea,
+.gs-plan-request select,
+.gs-plan-mission select {
+  width: 100%;
+  background: #0c151f;
+  border: 1px solid #34424f;
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+}
+.gs-plan-request textarea {
+  min-height: 78px;
+  resize: vertical;
+  padding: 10px;
+  line-height: 1.6;
+}
+.gs-plan-request select,
+.gs-plan-mission select {
+  appearance: auto;
+  padding: 8px 10px;
+}
+.gs-plan-locations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.gs-shell .gs-plan-locations button {
+  border: 1px solid var(--line);
+  padding: 4px 7px;
+  border-radius: 20px;
+  font-size: 11px;
+  color: #acbec9;
+  gap: 4px;
+}
+.gs-shell .gs-plan-locations button:hover {
+  border-color: #51776b;
+  color: var(--mint);
+}
+.gs-plan-results {
+  grid-column: 1/-1;
+}
+.gs-plan-source {
+  padding: 11px 20px 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.gs-plan-table-wrap {
+  overflow: auto;
+  padding: 0 14px;
+}
+.gs-plan-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.gs-plan-table-wrap th,
+.gs-plan-table-wrap td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--thin);
+}
+.gs-plan-table-wrap th {
+  font-size: 12px;
+  color: var(--quiet);
+  font-weight: 500;
+}
+.gs-plan-table-wrap td:nth-child(2),
+.gs-plan-table-wrap td:nth-child(3),
+.gs-plan-table-wrap td:nth-child(4) {
+  font: 12px var(--mono);
+}
+.gs-plan-table-wrap tr.current td {
+  background: #172730;
+}
+.gs-plan-match {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--gold);
+}
+.gs-shell .gs-plan-table-wrap button {
+  color: var(--mint);
+  font-size: 12px;
+}
+.gs-plan-mission {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0 16px;
+  padding: 13px 3px;
+}
+.gs-shell .gs-plan-action {
+  border: 1px solid #3a514f;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: var(--mint);
+}
+.gs-plan-mission label,
+.gs-plan-mission p {
+  color: var(--muted);
+  font-size: 12px;
+}
+.gs-plan-mission select {
+  width: auto;
+  margin-left: 3px;
+  padding: 3px 5px;
+}
+.gs-plan-mission small {
+  font: 11px var(--mono);
+  color: var(--quiet);
+}
+@media (max-width: 1100px) {
+  .gs-plan-layout {
+    grid-template-columns: minmax(0, 1.65fr) minmax(285px, 1fr);
+    gap: 12px;
+  }
+  .gs-nav {
+    gap: 18px;
+  }
+  .gs-head-inner {
+    gap: 24px;
+  }
+}
+@media (max-width: 780px) {
+  .gs-plan-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gs-plan-request {
+    grid-row: 1;
+  }
+  .gs-plan-request form {
+    padding: 14px 16px;
+  }
+  .gs-plan-globe .gs-scene {
+    min-height: 260px;
+  }
+  .gs-shell .gs-nav button {
+    gap: 4px;
+  }
+  .gs-head-inner {
+    gap: 0;
+  }
+  .gs-nav {
+    gap: 3px;
+  }
+}
+@media (max-width: 390px) {
+  .gs-shell .gs-nav button {
+    font-size: 12px;
+  }
+  .gs-plan-mission {
+    gap: 8px;
+  }
+}

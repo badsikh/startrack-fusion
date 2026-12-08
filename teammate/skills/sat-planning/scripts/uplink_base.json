@@ -1,0 +1,92 @@
+{
+  "uplink_packet": {
+    "data": {
+      "task_list": [
+        {
+          "task_type": "earth_observation",
+          "task_version": 1,
+          "task_priority": 3,
+          "time_priority": 3,
+          "quality_priority": 5,
+          "observation_mode": "single",
+          "location_type": "point",
+          "location_diameter": 50.0,
+          "LLA": [30.398204, 119.985809, 0.0],
+          "time_constraints": {
+            "task_start": "2026-07-03 00:00:00.000",
+            "task_end": "2026-07-05 16:00:00.000"
+          },
+          "payload": {
+            "sensor_type": "infrared",
+            "payload_mode": "IR_HI_RES"
+          },
+          "onboard_processing": {
+            "enable": true,
+            "delay": 5,
+            "algorithms": [
+              "ship_detection"
+            ],
+            "result_policy": "save_results_only"
+          },
+          "task_id": "TASK_20260323_RESTORED",
+          "location": "target_restored"
+        }
+      ],
+      "ground_resources": {
+        "downlink_windows": [
+          {
+            "station_id": "SANYA_GS",
+            "lla": [
+              18.25,
+              109.5,
+              0.0
+            ],
+            "max_rate_mbps": 300
+          }
+        ]
+      },
+      "satellite_config": {
+        "plan_time_start": "2026-07-05 18:00:00.000",
+        "planning_duration": 48,
+        "plan_time_unit": 1,
+        "swath_width": 10,
+        "energy_allow": 0.4,
+        "satellite_roll": {
+          "roll_velocity": 0.0035,
+          "max_roll_angle": 0.1745
+        },
+        "solar_angle_threshold": 15,
+        "update_cloud": true,
+        "cloud_api": 1,
+        "cloud_planning": true,
+        "cloud_thickness_threshold": 1,
+        "point_duration": 7,
+        "plan_ground_link": false,
+        "power_constraints": {
+          "max_payload_power_w": 450,
+          "soc_safe_threshold_pct": 25,
+          "soc_critical_threshold_pct": 15
+        },
+        "storage_constraints": {
+          "total_storage_gb": 512,
+          "reserved_system_storage_gb": 64
+        },
+        "ground_station": {
+          "7_Meter_Station": {
+            "LLA": [
+              30.26,
+              119.89,
+              31
+            ],
+            "minimum_elevation_angle": 7
+          }
+        }
+      },
+      "current_state": {
+        "current_time": "2025-9-12 19:00:00.000",
+        "roll_angle": 0.0,
+        "energy": 1.0
+      }
+    }
+  }
+}

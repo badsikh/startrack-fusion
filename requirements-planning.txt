@@ -1,0 +1,10 @@
+# Additional dependencies for the planning adapter.
+# Install the QwenPaw runtime and teammate's startrack modules separately.
+fastapi
+pydantic>=2
+uvicorn
+numpy
+skyfield==1.55
+sgp4==2.27
+jplephem==2.24
+pymongo==4.20.2

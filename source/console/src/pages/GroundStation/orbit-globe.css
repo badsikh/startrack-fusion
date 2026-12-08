@@ -1,0 +1,121 @@
+.zju-orbit-globe {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  outline-offset: -2px;
+  background: radial-gradient(
+    ellipse at 50% 43%,
+    #0b1b2a 0,
+    #07131e 65%,
+    #060f18 100%
+  );
+}
+.zju-orbit-globe[data-dragging="true"] {
+  cursor: grabbing;
+}
+.zju-orbit-globe > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.zju-orbit-globe[data-fallback="true"]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  height: 69%;
+  max-width: 57%;
+  aspect-ratio: 1;
+  top: 49%;
+  left: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(
+      circle at 32% 28%,
+      transparent 12%,
+      #07132010 38%,
+      #05111fef 94%
+    ),
+    url("./assets/blue-marble-2002.jpg") 80% 46% / 204% 104%;
+  box-shadow:
+    inset 0 0 2px 1px #86c4ef,
+    0 0 12px #4786b93d;
+}
+.zju-orbit-marker {
+  all: unset;
+  position: absolute;
+  box-sizing: border-box;
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  color: #cae7ee;
+  cursor: pointer;
+}
+.zju-orbit-marker[hidden] {
+  display: none !important;
+}
+.zju-orbit-marker:focus-visible {
+  outline: 1px solid #d8e8f4;
+  border-radius: 50%;
+}
+.zju-orbit-marker[aria-pressed="true"] {
+  color: #ffe0a0;
+}
+.zju-orbit-marker[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border: 1px solid #e4c381aa;
+  border-radius: 50%;
+  background: #1d2330b8;
+  box-shadow: 0 0 8px 1px #d9ad501a;
+}
+.zju-orbit-icon {
+  position: relative;
+  width: 20px;
+  height: 17px;
+  filter: drop-shadow(0 0 2px #03101b) drop-shadow(0 0 1px #03101b);
+}
+.zju-orbit-label {
+  position: absolute;
+  left: calc(50% + var(--label-x, 0px));
+  top: calc(50% + var(--label-y, 0px));
+  transform: translateY(-50%);
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: #071421b8;
+  color: #cbdde6;
+  font:
+    500 10.5px/1.1 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  letter-spacing: 0.07em;
+  white-space: nowrap;
+}
+.zju-orbit-marker[data-side="left"] .zju-orbit-label {
+  transform: translate(-100%, -50%);
+}
+.zju-orbit-marker[aria-pressed="true"] .zju-orbit-label {
+  color: #efd69d;
+  background: #1d242be8;
+  border-color: #8c7748aa;
+}
+.zju-orbit-marker:hover .zju-orbit-label {
+  border-color: currentColor;
+  color: #effaff;
+}
+.zju-orbit-marker[aria-pressed="true"]:hover .zju-orbit-label {
+  color: #ffe6b5;
+}

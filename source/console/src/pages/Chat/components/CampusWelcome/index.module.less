@@ -1,0 +1,136 @@
+.welcome {
+  width: min(850px, calc(100% - 48px));
+  min-width: 0;
+  margin: auto;
+  padding: 18px 0;
+  container-type: inline-size;
+}
+
+.cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: 224px;
+  border-radius: 12px;
+  background: #003f88;
+  color: white;
+
+  &::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: "";
+    background: linear-gradient(90deg, #063a78 1%, #063b78 30%, rgba(5, 60, 120, .94) 38%, rgba(4, 54, 105, .57) 53%, rgba(3, 42, 80, .05) 78%);
+  }
+}
+
+.photo {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 0 auto;
+  width: 70%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 52% 44%;
+}
+
+.intro {
+  padding: 32px clamp(22px, 5cqw, 42px);
+  max-width: 56%;
+  box-sizing: border-box;
+
+  h1 {
+    margin: 0;
+    font-size: clamp(23px, 4.4cqw, 36px);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: .015em;
+    color: white;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 15px 0 0;
+    max-width: 26em;
+    color: #e5f1ff;
+    font-size: 14px;
+    line-height: 1.85;
+  }
+}
+
+.avatar {
+  margin-bottom: 10px;
+  img { width: 34px; height: 34px; object-fit: contain; }
+}
+
+.credit {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: rgba(10, 28, 47, .73);
+  color: white;
+  font-size: 11px;
+  text-decoration: none;
+  &:hover { color: white; text-decoration: underline; }
+  &:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+}
+
+.prompts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 16px;
+    border: 1px solid #d8e2ee;
+    border-radius: 8px;
+    background: #f7faff;
+    color: #223f61;
+    font: inherit;
+    font-size: 14px;
+    text-align: start;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+
+    svg { flex-shrink: 0; color: #42688f; }
+    &:hover { border-color: #9ebbd9; background: #eef5ff; }
+    &:focus-visible { outline: 2px solid #2466a6; outline-offset: 2px; }
+  }
+}
+
+:global(html.dark-mode) .prompts button {
+  background: #192738;
+  border-color: #34485f;
+  color: #dceafe;
+  svg { color: #9cbedf; }
+  &:hover { background: #213750; border-color: #6287ae; }
+}
+
+@container (max-width: 575px) {
+  .cover { min-height: 198px; }
+  .cover::after {
+    background: linear-gradient(90deg, #063a78 0%, rgba(5, 57, 113, .96) 34%, rgba(5, 48, 91, .56) 67%, rgba(5, 42, 80, .12) 100%);
+  }
+  .photo { width: 95%; }
+  .intro { max-width: 76%; padding: 24px 20px 35px; }
+  .intro p { margin-top: 8px; font-size: 13px; }
+  .prompts { grid-template-columns: 1fr; gap: 6px; }
+  .prompts button { min-height: 40px; padding: 8px 12px; }
+}
+
+@media (max-width: 600px) {
+  .welcome { width: calc(100% - 24px); }
+}

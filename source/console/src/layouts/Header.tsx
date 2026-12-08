@@ -1,0 +1,565 @@
+import { Layout, Badge, Spin, Tooltip, Dropdown, Popover, message } from "antd";
+import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import type { MenuProps } from "antd";
+import LanguageSwitcher, {
+  LANGUAGE_LIST,
+} from "../components/LanguageSwitcher/index";
+import ThemeToggleButton from "../components/ThemeToggleButton";
+import CodingModeToggle from "../components/CodingModeToggle";
+import { useTranslation } from "react-i18next";
+import { Button, Modal } from "@agentscope-ai/design";
+import styles from "./index.module.less";
+import api from "../api";
+import { openExternalLink } from "../utils/openExternalLink";
+import { ExternalMarkdownLink } from "../components/Markdown/externalLinkComponents";
+import {
+  GITHUB_URL,
+  getDocsUrl,
+  getFeatureDemosUrl,
+  getFaqUrl,
+  getReleaseNotesUrl,
+  PYPI_URL,
+  ONE_HOUR_MS,
+  UPDATE_MD,
+  isStableVersion,
+  compareVersions,
+} from "./constants";
+import { useTheme } from "../contexts/ThemeContext";
+import { useState, useEffect, useRef } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { Slot } from "../plugins/registry/Slot";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { useDesktopUpdate } from "../contexts/DesktopUpdateContext";
+import { isDesktopApp } from "../tauri/backendRuntime";
+import {
+  CopyOutlined,
+  CheckOutlined,
+  TagOutlined,
+  GithubOutlined,
+  FileTextOutlined,
+  ReadOutlined,
+  PlayCircleOutlined,
+  InfoCircleOutlined,
+  MoreOutlined,
+  SyncOutlined,
+  CheckCircleOutlined,
+  ExclamationCircleOutlined,
+} from "@ant-design/icons";
+
+const { Header: AntHeader } = Layout;
+
+// ── Code block with copy button ───────────────────────────────────────────
+function UpdateCodeBlock({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = () => {
+    navigator.clipboard.writeText(code).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+  return (
+    <div className={styles.codeBlock}>
+      <code className={styles.codeBlockInner}>{code}</code>
+      <button
+        className={`${styles.copyBtn} ${
+          copied ? styles.copyBtnCopied : styles.copyBtnDefault
+        }`}
+        onClick={handleCopy}
+        title="Copy"
+      >
+        {copied ? <CheckOutlined /> : <CopyOutlined />}
+      </button>
+    </div>
+  );
+}
+
+export default function Header() {
+  const { t, i18n } = useTranslation();
+  const { setThemeMode } = useTheme();
+  const desktop = useDesktopUpdate();
+  const onDesktop = isDesktopApp();
+  const [version, setVersion] = useState<string>("");
+  const [latestVersion, setLatestVersion] = useState<string>("");
+  const [updateModalOpen, setUpdateModalOpen] = useState(false);
+  const [updateMarkdown, setUpdateMarkdown] = useState<string>("");
+  const logoClicksRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    api
+      .getVersion()
+      .then((res) => setVersion(res?.version ?? ""))
+      .catch(() => {});
+  }, []);
+
+  // Hidden gesture: 8 rapid clicks on the logo within 3 seconds toggles DevTools
+  // in the Tauri desktop build. This keeps DevTools inaccessible via the default
+  // context menu or keyboard shortcuts while still allowing support/debugging.
+  const handleLogoClick = () => {
+    if (!onDesktop) return;
+    const now = Date.now();
+    const windowStart = now - 3000;
+    logoClicksRef.current = logoClicksRef.current.filter(
+      (time) => time > windowStart,
+    );
+    logoClicksRef.current.push(now);
+    if (logoClicksRef.current.length >= 8) {
+      logoClicksRef.current = [];
+      invoke("open_devtools")
+        .then(() => message.success("DevTools opened"))
+        .catch((err: unknown) => {
+          const errMsg =
+            err instanceof Error
+              ? err.message
+              : typeof err === "string"
+              ? err
+              : JSON.stringify(err);
+          console.error("Failed to open DevTools:", errMsg);
+          message.error(`DevTools error: ${errMsg}`);
+        });
+    }
+  };
+
+  // Web-only PyPI fallback: desktop path is owned by DesktopUpdateContext.
+  useEffect(() => {
+    if (onDesktop) return;
+
+    fetch(PYPI_URL)
+      .then((res) => res.json())
+      .then((data) => {
+        const releases = data?.releases ?? {};
+
+        const versionsWithTime = Object.entries(releases)
+          .filter(([v]) => isStableVersion(v))
+          .map(([v, files]) => {
+            const fileList = files as Array<{ upload_time_iso_8601?: string }>;
+            const latestUpload = fileList
+              .map((f) => f.upload_time_iso_8601)
+              .filter(Boolean)
+              .sort()
+              .pop();
+            return { version: v, uploadTime: latestUpload || "" };
+          });
+
+        versionsWithTime.sort((a, b) => {
+          const timeDiff =
+            new Date(b.uploadTime).getTime() - new Date(a.uploadTime).getTime();
+          return timeDiff !== 0
+            ? timeDiff
+            : compareVersions(b.version, a.version);
+        });
+
+        const versions = versionsWithTime.map((v) => v.version);
+        const latest = versions[0] ?? data?.info?.version ?? "";
+
+        const releaseTime = versionsWithTime.find((v) => v.version === latest)
+          ?.uploadTime;
+        const isOldEnough =
+          !!releaseTime &&
+          new Date(releaseTime) <= new Date(Date.now() - ONE_HOUR_MS);
+
+        if (isOldEnough) {
+          setLatestVersion(latest);
+        } else {
+          setLatestVersion("");
+        }
+      })
+      .catch(() => {});
+  }, [onDesktop]);
+
+  const hasUpdate = onDesktop
+    ? desktop.hasUpdate
+    : !!version &&
+      !!latestVersion &&
+      compareVersions(latestVersion, version) > 0;
+
+  const modalVersion = onDesktop ? desktop.version : latestVersion;
+
+  const resourcesMenuItems: MenuProps["items"] = [
+    ...(!onDesktop && version
+      ? [
+          {
+            key: "version",
+            icon: <TagOutlined />,
+            label: `QwenPaw v${version}`,
+            disabled: !hasUpdate,
+            onClick: () => handleOpenUpdateModal(),
+          },
+          { type: "divider" as const },
+        ]
+      : []),
+    {
+      key: "tutorial",
+      icon: <ReadOutlined />,
+      label: t("header.tutorial"),
+      onClick: () => handleNavClick(getDocsUrl(i18n.language)),
+    },
+    {
+      key: "featureDemos",
+      icon: <PlayCircleOutlined />,
+      label: t("header.featureDemos"),
+      onClick: () => handleNavClick(getFeatureDemosUrl(i18n.language)),
+    },
+    {
+      key: "changelog",
+      icon: <FileTextOutlined />,
+      label: t("header.changelog"),
+      onClick: () => handleNavClick(getReleaseNotesUrl(i18n.language)),
+    },
+    {
+      key: "faq",
+      icon: <InfoCircleOutlined />,
+      label: t("header.faq"),
+      onClick: () => handleNavClick(getFaqUrl(i18n.language)),
+    },
+    {
+      key: "github",
+      icon: <GithubOutlined />,
+      label: t("header.github"),
+      onClick: () => handleNavClick(GITHUB_URL),
+    },
+  ];
+
+  const mobileMenuItems: MenuProps["items"] = [
+    {
+      key: "language",
+      label: t("sidebar.settings.language"),
+      children: LANGUAGE_LIST.map(({ key, label }) => ({
+        key,
+        label,
+        onClick: () => {
+          i18n.changeLanguage(key);
+          localStorage.setItem("language", key);
+        },
+      })),
+    },
+    {
+      key: "theme",
+      label: t("sidebar.settings.theme"),
+      children: [
+        {
+          key: "light",
+          label: t("theme.light"),
+          onClick: () => setThemeMode("light"),
+        },
+        {
+          key: "dark",
+          label: t("theme.dark"),
+          onClick: () => setThemeMode("dark"),
+        },
+        {
+          key: "system",
+          label: t("theme.system"),
+          onClick: () => setThemeMode("system"),
+        },
+      ],
+    },
+    { type: "divider" },
+    ...resourcesMenuItems,
+  ];
+
+  const handleOpenUpdateModal = () => {
+    setUpdateMarkdown("");
+    setUpdateModalOpen(true);
+    const lang = i18n.language?.startsWith("zh")
+      ? "zh"
+      : i18n.language?.startsWith("ru")
+      ? "ru"
+      : "en";
+
+    if (onDesktop) {
+      setUpdateMarkdown(
+        desktop.body ||
+          t("sidebar.updateModal.desktopInstallHint", {
+            version: desktop.version,
+          }),
+      );
+      return;
+    }
+
+    const faqLang = lang === "zh" ? "zh" : "en";
+    const url = `https://qwenpaw.agentscope.io/docs/faq.${faqLang}.md`;
+    fetch(url, { cache: "no-cache" })
+      .then((res) => (res.ok ? res.text() : Promise.reject()))
+      .then((text) => {
+        const zhPattern = /###\s*QwenPaw如何更新[\s\S]*?(?=\n###|$)/;
+        const enPattern = /###\s*How to update QwenPaw[\s\S]*?(?=\n###|$)/;
+        const match = text.match(faqLang === "zh" ? zhPattern : enPattern);
+        setUpdateMarkdown(
+          match && lang !== "ru"
+            ? match[0].trim()
+            : UPDATE_MD[lang] ?? UPDATE_MD.en,
+        );
+      })
+      .catch(() => {
+        setUpdateMarkdown(UPDATE_MD[lang] ?? UPDATE_MD.en);
+      });
+  };
+
+  const handleStartInstall = () => {
+    setUpdateModalOpen(false);
+    void desktop.startInstall();
+  };
+
+  const handleUpdateLater = () => {
+    setUpdateModalOpen(false);
+    void desktop.startBackgroundDownload();
+  };
+
+  const handleRestartNow = () => {
+    void desktop.installDownloaded();
+  };
+
+  const handleNavClick = (url: string) => {
+    openExternalLink(url);
+  };
+
+  // Background download/ready state for inline header indicator.
+  const isBackgroundActive =
+    onDesktop &&
+    desktop.isBackground &&
+    (desktop.phase === "checking" || desktop.phase === "downloading");
+  const isReady = onDesktop && desktop.phase === "downloaded";
+  const isApplyingDownloadedUpdate =
+    onDesktop && desktop.phase === "installing";
+  const isBackgroundFailed =
+    onDesktop && desktop.isBackground && desktop.phase === "failed";
+  const backgroundDownloadPercent =
+    isBackgroundActive && desktop.phase === "downloading" && desktop.total
+      ? Math.min(99, Math.round((desktop.downloaded / desktop.total) * 100))
+      : undefined;
+  const backgroundDownloadTitle =
+    backgroundDownloadPercent !== undefined
+      ? `${t(
+          `sidebar.updateModal.backgroundDownloading`,
+        )} ${backgroundDownloadPercent}%`
+      : t(`sidebar.updateModal.backgroundDownloading`);
+  const backgroundFailureTitle = desktop.error?.message
+    ? `${t(`sidebar.updateModal.backgroundFailed`)}: ${desktop.error.message}`
+    : t(`sidebar.updateModal.backgroundFailed`);
+
+  return (
+    <>
+      <AntHeader className={styles.header}>
+        <div className={styles.logoWrapper} onClick={handleLogoClick}>
+          <Slot name="header.logo" kind="replace">
+            <span className={styles.universityBrand}>
+              <img src="/zju-mark.png" alt="" className={styles.seal} />
+              <img
+                src="/zju-wordmark.png"
+                alt="浙江大学"
+                className={styles.wordmark}
+              />
+            </span>
+          </Slot>
+          <span className={styles.logoDivider} aria-hidden="true" />
+          <Link className={styles.groundStationReturn} lang="zh-CN" to="/">
+            <ArrowLeft size={16} aria-hidden="true" />
+            返回地面工作台
+          </Link>
+          {onDesktop && version && (
+            <Badge
+              dot={!!hasUpdate && !isReady && !isBackgroundActive}
+              color="var(--workbench-accent)"
+              offset={[4, 28]}
+            >
+              <span
+                className={`${styles.versionBadge} ${
+                  hasUpdate || isReady
+                    ? styles.versionBadgeClickable
+                    : styles.versionBadgeDefault
+                }`}
+                onClick={() => {
+                  if (isReady) return; // handled by Popover
+                  if (hasUpdate) handleOpenUpdateModal();
+                }}
+              >
+                v{version}
+              </span>
+            </Badge>
+          )}
+          {isBackgroundActive && (
+            <Tooltip title={backgroundDownloadTitle}>
+              <SyncOutlined
+                spin
+                style={{
+                  marginLeft: 6,
+                  fontSize: 14,
+                  color: "var(--workbench-accent)",
+                }}
+              />
+            </Tooltip>
+          )}
+          {isReady && (
+            <Popover
+              content={
+                <div style={{ textAlign: "center" }}>
+                  <p style={{ marginBottom: 12 }}>
+                    {t(`sidebar.updateModal.readyToInstallHint`, {
+                      version: desktop.version,
+                    })}
+                  </p>
+                  <Button
+                    type="primary"
+                    size="small"
+                    onClick={handleRestartNow}
+                    loading={isApplyingDownloadedUpdate}
+                  >
+                    {t(`sidebar.updateModal.restartNow`)}
+                  </Button>
+                </div>
+              }
+              title={t(`sidebar.updateModal.readyToInstall`)}
+              trigger="click"
+            >
+              <Tooltip title={t(`sidebar.updateModal.readyToInstall`)}>
+                <CheckCircleOutlined
+                  style={{ marginLeft: 6, fontSize: 14, color: "#52c41a" }}
+                />
+              </Tooltip>
+            </Popover>
+          )}
+          {isBackgroundFailed && (
+            <Tooltip title={backgroundFailureTitle}>
+              <ExclamationCircleOutlined
+                style={{
+                  marginLeft: 6,
+                  fontSize: 14,
+                  color: "#ff4d4f",
+                  cursor: "pointer",
+                }}
+                onClick={() => void desktop.startBackgroundDownload()}
+              />
+            </Tooltip>
+          )}
+        </div>
+        <Slot name="header.left" kind="fill" />
+        <div className={styles.headerActions}>
+          <Slot name="header.right" kind="fill" />
+          <span className={styles.hideOnMobile}>
+            <CodingModeToggle />
+          </span>
+          <div className={styles.headerDivider} />
+          <span className={styles.hideOnMobile}>
+            <LanguageSwitcher />
+          </span>
+          <span className={styles.hideOnMobile}>
+            <ThemeToggleButton />
+          </span>
+          <Dropdown
+            menu={{ items: resourcesMenuItems }}
+            placement="bottomRight"
+            trigger={["click"]}
+          >
+            <Button
+              type="text"
+              icon={<MoreOutlined />}
+              className={styles.hideOnMobile}
+              title={t("header.resources")}
+              aria-label={t("header.resources")}
+            />
+          </Dropdown>
+          <Dropdown
+            menu={{ items: mobileMenuItems }}
+            placement="bottomRight"
+            trigger={["click"]}
+          >
+            <Button
+              type="text"
+              icon={<MoreOutlined />}
+              className={styles.showOnMobile}
+              title={t("appCenter.moreOptions")}
+              aria-label={t("appCenter.moreOptions")}
+            />
+          </Dropdown>
+        </div>
+      </AntHeader>
+
+      <Modal
+        title={null}
+        open={updateModalOpen}
+        onCancel={() => setUpdateModalOpen(false)}
+        footer={[
+          <Button key="close" onClick={() => setUpdateModalOpen(false)}>
+            {t("common.close")}
+          </Button>,
+          onDesktop && desktop.supportsLaterInstall ? (
+            <Button key="later" onClick={handleUpdateLater}>
+              {t("sidebar.updateModal.updateLater")}
+            </Button>
+          ) : null,
+          onDesktop ? (
+            <Button
+              key="install"
+              type="primary"
+              className={styles.updateViewReleasesBtn}
+              onClick={handleStartInstall}
+            >
+              {t("sidebar.updateModal.installDesktopUpdate")}
+            </Button>
+          ) : (
+            <Button
+              key="releases"
+              type="primary"
+              className={styles.updateViewReleasesBtn}
+              onClick={() => handleNavClick(getReleaseNotesUrl(i18n.language))}
+            >
+              {t("sidebar.updateModal.viewReleases")}
+            </Button>
+          ),
+        ].filter(Boolean)}
+        width={960}
+        className={styles.updateModal}
+      >
+        {/* Banner area */}
+        <div className={styles.updateModalBanner}>
+          <div className={styles.updateModalBannerLeft}>
+            <span className={styles.updateModalVersionTag}>
+              <TagOutlined />
+              Version {modalVersion || version}
+            </span>
+            <div className={styles.updateModalBannerTitle}>
+              {t("sidebar.updateModal.title", {
+                version: modalVersion || version,
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Markdown content */}
+        <div className={styles.updateModalBody}>
+          {updateMarkdown ? (
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                a: ExternalMarkdownLink,
+                code({ node, className, children, ...props }: any) {
+                  const match = /language-(\w+)/.exec(className || "");
+                  const isBlock =
+                    node?.position?.start?.line !== node?.position?.end?.line ||
+                    match;
+                  return isBlock ? (
+                    <UpdateCodeBlock
+                      code={String(children).replace(/\n$/, "")}
+                    />
+                  ) : (
+                    <code className={styles.codeInline} {...props}>
+                      {children}
+                    </code>
+                  );
+                },
+              }}
+            >
+              {updateMarkdown}
+            </ReactMarkdown>
+          ) : (
+            <div className={styles.updateModalSpinWrapper}>
+              <Spin />
+            </div>
+          )}
+        </div>
+      </Modal>
+    </>
+  );
+}

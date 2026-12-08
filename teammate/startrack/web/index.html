@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081821">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>星轨 · 卫星任务规划</title>
+<link rel="icon" href="/startrack/icon.png">
+<link rel="stylesheet" href="/startrack/app.css?v=1.2.1">
+<script type="module" src="/startrack/app.js?v=1.2.1"></script>
+</head>
+<body class="home">
+<div class="sky" aria-hidden="true"></div>
+<header>
+  <div class="brand"><img src="/startrack/icon.png" alt=""><b>星轨</b><span>卫星任务规划</span></div>
+  <nav>
+    <button id="recent">历史对话</button>
+    <button id="fresh" class="outline">＋ 新对话</button>
+    <button id="account">登录</button>
+  </nav>
+</header>
+<main>
+  <section id="welcome">
+    <div class="constellation">使用 SCS-01 的 10 颗成像卫星估算拍摄机会</div>
+    <h1>想观测哪里？</h1>
+  </section>
+  <div id="scroll"><div id="thread" aria-label="对话记录"></div></div>
+  <div id="dock">
+    <div id="notice" role="alert" hidden></div>
+    <form id="composer">
+      <textarea id="input" placeholder="输入地点、时间和观测需求…" rows="2" maxlength="1400" aria-label="输入问题"></textarea>
+      <div class="row">
+        <button type="button" id="coverage" aria-haspopup="dialog">可查询日期</button>
+        <button type="submit" id="send" class="primary" title="发送" aria-label="发送">↑</button>
+        <button type="button" id="stop" class="outline" hidden>停止</button>
+      </div>
+    </form>
+  </div>
+</main>
+<dialog id="panel" aria-labelledby="panelTitle"><div class="dialoghead"><h2 id="panelTitle"></h2><button class="close" type="button" aria-label="关闭">×</button></div>
+  <div id="panelBody"></div>
+</dialog>
+<dialog id="loginBox">
+  <form id="loginForm">
+    <div class="dialoghead"><h2>登录星轨</h2><button class="close" type="button" aria-label="关闭">×</button></div>
+    <p>使用服务器的 QwenPaw 账号</p>
+    <label>用户名<input id="username" required autocomplete="username" value="guihua"></label>
+    <label>密码<input id="password" type="password" required autocomplete="current-password"></label>
+    <p id="loginError" role="alert"></p>
+    <button type="submit" class="primary">登录</button>
+  </form>
+</dialog>
+</body>
+</html>
