@@ -1,0 +1,398 @@
+[
+  {
+    "skill": "chat_with_agent",
+    "status": "已适配",
+    "implementation": "同一会话上下文下转交各专业工具；不是多个页面互相嵌入",
+    "entry": "侧栏 → 专业角色 / 自动分工",
+    "package": "项目实现",
+    "agent": "shared",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "docx",
+    "status": "已适配",
+    "implementation": "服务器 Word 导出与图表排版",
+    "entry": "报告 → report.docx",
+    "package": "项目实现",
+    "agent": "shared",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "file_reader",
+    "status": "已适配",
+    "implementation": "原 CSV / PDF / Word / Excel 正文读取与检索；原文件保留",
+    "entry": "数据与接入 → 专业资料库",
+    "package": "项目实现",
+    "agent": "shared",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "multi_agent_collaboration",
+    "status": "已适配",
+    "implementation": "统一调度、共享数据选择、证据与会话持久化",
+    "entry": "侧栏 → 自动分工",
+    "package": "项目实现",
+    "agent": "shared",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "pdf",
+    "status": "已适配",
+    "implementation": "原 PDF 报告本地全文检索、本次诊断 PDF 导出",
+    "entry": "专业资料库 → 全文检索；诊断报告 → report.pdf",
+    "package": "项目实现",
+    "agent": "shared",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "pptx",
+    "status": "已适配",
+    "implementation": "按原共享 PPTX 工作流从本次诊断证据生成可编辑汇报页和原生趋势图",
+    "entry": "诊断报告 → briefing.pptx",
+    "package": "项目实现",
+    "agent": "shared",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "xlsx",
+    "status": "已适配",
+    "implementation": "Excel 遥测导入、原参数表兼容读取、分析证据表导出",
+    "entry": "数据与接入 → CSV / Excel 导入；诊断报告 → telemetry.xlsx",
+    "package": "项目实现",
+    "agent": "shared",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "sat-fetch",
+    "status": "已接入",
+    "implementation": "轨道目录、星座成员、归档与公共 TLE 查询",
+    "entry": "规划对话 → 星座 / 数据覆盖",
+    "package": "项目实现",
+    "agent": "guihua",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "sat-orbit",
+    "status": "已接入",
+    "implementation": "原轨道计算、位置、轨迹、可见窗口、地面站链路",
+    "entry": "任务规划 → 轨道回放",
+    "package": "项目实现",
+    "agent": "guihua",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "sat-planning",
+    "status": "已接入",
+    "implementation": "原任务约束、GA 与现有 MILP、排程、指令格式",
+    "entry": "规划对话 → 任务 JSON → 确认模拟上注",
+    "package": "项目实现",
+    "agent": "guihua",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "gande_telemetry",
+    "status": "已适配",
+    "implementation": "项目自带离线算法和明确模拟遥测；支持用户导入 CSV / Excel，私有历史数据不随仓库发布",
+    "entry": "数据与接入 → 遥测数据库接入 / 分析数据集",
+    "package": "项目实现",
+    "agent": "gande",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "anomaly_detection",
+    "status": "已接入",
+    "implementation": "原鲁棒方法和 PyMC 贝叶斯检测",
+    "entry": "遥测分析 → 传感器异常",
+    "package": "项目实现",
+    "agent": "gande_v2",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "battery_aging",
+    "status": "已接入",
+    "implementation": "采用同包 gande 后续修正版，区分候选与有效工况",
+    "entry": "遥测分析 → 电池工况与寿命",
+    "package": "项目实现",
+    "agent": "gande_v2",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "battery_balance",
+    "status": "已接入",
+    "implementation": "原能量收支计算与滤波",
+    "entry": "遥测分析 → 蓄电池平衡",
+    "package": "项目实现",
+    "agent": "gande_v2",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "energy_crisis",
+    "status": "已接入",
+    "implementation": "原能源危机检测函数",
+    "entry": "遥测分析 → 能源危机",
+    "package": "项目实现",
+    "agent": "gande_v2",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "energy_predict",
+    "status": "已接入",
+    "implementation": "原能源预测函数、SoC 查表与任务配置",
+    "entry": "遥测分析 → 在轨能源平衡预测",
+    "package": "项目实现",
+    "agent": "gande_v2",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "power_safety",
+    "status": "已接入",
+    "implementation": "原安全模式检测函数",
+    "entry": "遥测分析 → 能源安全模式",
+    "package": "项目实现",
+    "agent": "gande_v2",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "solar_degradation",
+    "status": "已接入",
+    "implementation": "采用同包 gande 后续修正版，校验归一化太阳矢量和证据数量",
+    "entry": "遥测分析 → 太阳阵衰降",
+    "package": "项目实现",
+    "agent": "gande_v2",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "system_status",
+    "status": "已接入",
+    "implementation": "原整组遥测逐项状态检查",
+    "entry": "遥测分析 → 系统状态",
+    "package": "项目实现",
+    "agent": "gande_v2",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "telemetry_cache",
+    "status": "已适配",
+    "implementation": "原 Q01 SQLite 写入器；按输入、配置、代码哈希隔离缓存",
+    "entry": "系统状态分析 → 完整输出 source.cache",
+    "package": "项目实现",
+    "agent": "gande_v2",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "telemetry_core",
+    "status": "已适配",
+    "implementation": "项目自带离线算法和明确模拟遥测；支持用户导入 CSV / Excel，私有历史数据不随仓库发布",
+    "entry": "数据与接入 → CSV / Excel 导入",
+    "package": "项目实现",
+    "agent": "gande_v2",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "transponder_check",
+    "status": "已接入",
+    "implementation": "原应答机函数；超过 3 秒采样间隔会明确证据不足",
+    "entry": "遥测分析 → 应答机检查",
+    "package": "项目实现",
+    "agent": "gande_v2",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "file_server",
+    "status": "已适配",
+    "implementation": "同源鉴权下载、完整任务包、报告与回执归档",
+    "entry": "任务工作区 / 任务档案 → 导出任务包",
+    "package": "项目实现",
+    "agent": "lisi",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "report_charts",
+    "status": "已适配",
+    "implementation": "实际结果绘图和报告插图，不用预设图冒充新分析",
+    "entry": "报告 → PDF / Word",
+    "package": "项目实现",
+    "agent": "lisi",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "battery_aging_assessment",
+    "status": "已接入",
+    "implementation": "原 Q11 固定报告生成器、模板和来源哈希",
+    "entry": "分析结果 → specialist-report.zip",
+    "package": "项目实现",
+    "agent": "taiyi",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "battery_balance_analysis",
+    "status": "已接入",
+    "implementation": "原固定 Markdown / PDF / 图表报告生成器与数据契约",
+    "entry": "分析结果 → specialist-report.zip",
+    "package": "项目实现",
+    "agent": "taiyi",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "solar_degradation_assessment",
+    "status": "已接入",
+    "implementation": "原 Q12 受限态模板；证据充足时保留完整算法报告，不误用不足模板",
+    "entry": "分析结果 → 专科报告 / 模板适用状态",
+    "package": "项目实现",
+    "agent": "taiyi",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "specialist_report_framework",
+    "status": "已适配",
+    "implementation": "原专科原子归档、输入契约、来源清单与统一导出",
+    "entry": "分析结果 → 专科 ZIP / 证据 JSON / 哈希清单",
+    "package": "项目实现",
+    "agent": "taiyi",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "subsystem_health_check",
+    "status": "已适配",
+    "implementation": "原热控、测传、路由参数判据和质量门禁；未评价不当作正常",
+    "entry": "健康诊断 → 分系统",
+    "package": "项目实现",
+    "agent": "taiyi",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "system_status_diagnosis",
+    "status": "已适配",
+    "implementation": "原状态检查、参数注册表、评价器与已确认判据",
+    "entry": "健康诊断 → 系统状态 / 整星",
+    "package": "项目实现",
+    "agent": "taiyi",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "taiyi_diagnosis",
+    "status": "已适配",
+    "implementation": "本地原判据与工具结果，DeepSeek 负责解释",
+    "entry": "健康诊断 → 六部分报告",
+    "package": "项目实现",
+    "agent": "taiyi",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "telemetry-trend-chart",
+    "status": "已适配",
+    "implementation": "读取实际时间序列，统一生成趋势图；旧数据库查询不自动启用",
+    "entry": "健康诊断 → 趋势 / PDF",
+    "package": "项目实现",
+    "agent": "taiyi",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  },
+  {
+    "skill": "report-media-stream",
+    "status": "已适配",
+    "implementation": "统一页面展示分析文本、真实工具进度、趋势与附件",
+    "entry": "DeepSeek 侧栏 / 分析结果",
+    "package": "项目实现",
+    "agent": "yingzheng",
+    "source": "resources/health + integration + teammate/startrack",
+    "verification": {
+      "summary": "独立安装须以本机验收结果为准；不继承其他服务器的测试记录"
+    }
+  }
+]

@@ -38,3 +38,16 @@ __pycache__/
 *.tle
 *.zip
 *.tar.gz
+
+# Separate unified server build
+source/console/dist-fusion/
+
+# Deployment-specific inventories, consent and acceptance output (generated locally)
+/integration/backup-inventory.json
+/integration/backup-summary.json
+/integration/capabilities.json
+/integration/professional-prompts.json
+/integration/acceptance-summary.json
+/integration/verification-summary.json
+/.runtime/
+/.health-venv/

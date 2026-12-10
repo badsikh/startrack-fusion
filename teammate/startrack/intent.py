@@ -61,6 +61,7 @@ angle 最大离轴角度(0,30] 默认10，sun 最低太阳高度角[0,90] 默认
 
 
 async def interpret(text, history, previous, coverage):
+    from .professional import context as professional_context, GUARD
     active = load_agent_config("guihua").active_model
     manager = ProviderManager.get_instance()
     active = active if active and active.model else manager.get_active_model()
@@ -98,10 +99,12 @@ async def interpret(text, history, previous, coverage):
     if active.provider_id == "deepseek":
         params["extra_body"] = {"thinking": {"type": "disabled"}}
     messages = [
-        {"role": "system", "content": SYSTEM},
+        {"role": "system", "content": SYSTEM+"\n"+GUARD},
         {"role": "user", "content": json.dumps(context, ensure_ascii=False)},
     ]
-    async with provider._client(timeout=32) as client:
+    async with provider._client(timeout=65) as client:
+        context["professionalRoles"]=professional_context(["guihua"],active.provider_id,str(client.base_url))
+        messages[1]["content"]=json.dumps(context,ensure_ascii=False)
         for attempt in range(2):
             res = await client.with_options(max_retries=1).chat.completions.create(
                 model=active.model,

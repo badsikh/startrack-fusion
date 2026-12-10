@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from qwenpaw.constant import SECRET_DIR, WORKING_DIR
 from .intent import Edit, interpret, task_from
+from .professional import sources as professional_sources
 from .sources import public_source
 
 router = APIRouter()
@@ -131,7 +132,12 @@ async def run(item, history, action):
         save(item)
 
     try:
-        async with asyncio.timeout(180):
+        async with asyncio.timeout(300):
+            if item.get("agent", "guihua") != "guihua":
+                from .fusion import dispatch
+                if await dispatch(item, history, progress):
+                    item["status"] = "done"
+                    return
             progress("检查轨道数据")
             info = await coverage()
             prior = next(
@@ -167,6 +173,7 @@ async def run(item, history, action):
                 except ValueError as exc:
                     item.update(status="done", result={"text": str(exc)})
                     return
+                item["professional_sources"]=item.get("professional_sources",[])+professional_sources(["guihua"])
                 item["task"] = task
                 item["result"] = await compute(task, progress)
             item["status"] = "done"
@@ -174,7 +181,7 @@ async def run(item, history, action):
         item.update(status="stopped", error="已停止本次任务。")
     except TimeoutError:
         item.update(
-            status="failed", error="任务超过 3 分钟。请缩短时段或减少目标后重试。"
+            status="failed", error="任务超过 5 分钟。请缩短时段或减少目标后重试。"
         )
     except ValueError as exc:
         item.update(status="failed", error=str(exc)[:200])
@@ -192,6 +199,10 @@ class Question(BaseModel):
     question: str = Field(min_length=1, max_length=1400)
     parent: UUID | None = None
     action: Literal["ask", "plan"] = "ask"
+    agent: Literal["auto", "guihua", "yingzheng", "gande", "gande_v2", "taiyi", "lisi"] = "guihua"
+    data_source: str = Field("archive", pattern=r"^(archive|synthetic|upload:[0-9a-f-]{36})$")
+    scenario: Literal["baseline", "anomaly"] = "anomaly"
+    sim_asset: Literal["TS-1", "TS-2", "TS-3", "TX-1", "TX-2", "YG-1"] = "TS-1"
 
 
 @router.get("/conversations")
@@ -224,10 +235,14 @@ async def remove(sid: UUID, user=Depends(owner)):
             pending=con.execute("SELECT 1 FROM submissions WHERE turn=? AND owner=? AND json_extract(value,'$.status') IN ('submitted','validating')",(x["id"],user)).fetchone()
         if pending:raise HTTPException(409,"请等待模拟提交返回结果后再删除。")
     with db() as con:
+        con.execute("DELETE FROM sim_receipts WHERE owner=? AND turn IN (SELECT id FROM turns WHERE owner=? AND sid=?)", (user,user,str(sid)))
         for table in ("scenes","submissions"):
             field="id" if table=="scenes" else "turn"
             con.execute(f"DELETE FROM {table} WHERE owner=? AND {field} IN (SELECT id FROM turns WHERE owner=? AND sid=?)",(user,user,str(sid)))
         con.execute("DELETE FROM turns WHERE owner=? AND sid=?", (user, str(sid)))
+    import shutil
+    for item in history:
+        shutil.rmtree(Path(SECRET_DIR)/"startrack/reports"/item["id"], ignore_errors=True)
     return {"deleted": True}
 
 
@@ -251,6 +266,11 @@ async def submit(sid: UUID, payload: Question, user=Depends(owner)):
     item = {
         "id": key,
         "created": time.time(),
+        "owner": user,
+        "agent": payload.agent,
+        "data_source": payload.data_source,
+        "scenario": payload.scenario,
+        "sim_asset": payload.sim_asset,
         "question": payload.question.strip(),
         "status": "running",
         "steps": [],
@@ -299,6 +319,26 @@ delivery_jobs = {}
 def owned_record(con, table, user, key):
     row=con.execute(f"SELECT value FROM {table} WHERE owner=? AND id=?", (user,str(key))).fetchone()
     return json.loads(row[0]) if row else None
+
+overview_lock = asyncio.Lock()
+overview_scene = None
+
+@router.get("/constellation-scene")
+async def constellation_scene(user=Depends(owner)):
+    """Local archived SCS constellation; no fabricated elements or model call."""
+    global overview_scene
+    async with overview_lock:
+        if overview_scene is None:
+            meta = await asyncio.wait_for(compute({"mode":"metadata"},lambda *a:None),20)
+            available = meta["archives"]
+            if not available:raise HTTPException(409,"原包中没有可用的归档轨道数据。")
+            day = max(available)
+            task = task_from(Edit(mode="track",day=day,start="12:00:00",finish="14:00:00"),{},public={"days":[]},archives=available)
+            task.update(mode="scene",closed_display=True,sats=[f"SCS-01-{i:02}" for i in range(1,13)])
+            result = await asyncio.wait_for(compute(task,lambda *a:None),70)
+            result.update(begin=task["begin"],end=task["end"],day=day,source=task["source"])
+            overview_scene = result
+        return overview_scene
 
 @router.get("/turns/{key}/scene")
 async def scene(key: UUID, user=Depends(owner)):
@@ -446,6 +486,10 @@ class Plugin:
                 """UPDATE turns SET value=json_set(value,'$.status','failed','$.error','服务重启中断了该任务，请重试。')
                             WHERE json_extract(value,'$.status')='running'"""
             )
+        from .fusion import register
+        register(router, owner)
+        from .operations import register as register_operations
+        register_operations(router, owner)
         api.register_http_router(router, prefix="/startrack")
 
 

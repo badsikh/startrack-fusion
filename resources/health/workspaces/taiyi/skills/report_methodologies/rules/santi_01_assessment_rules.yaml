@@ -1,0 +1,219 @@
+schema_version: taiyi_assessment_rules_v1
+satellite: SCS-01-01
+scopes:
+  whole_spacecraft:
+    parameters:
+      - {system: 测传分系统, code: TMC009_b1, name: 测控A机遥控扩频载波锁定指示}
+      - {system: 测传分系统, code: TMC009_b2, name: 测控A机遥控扩频伪码锁定指示}
+      - {system: 测传分系统, code: TMC009_b3, name: 测控A机遥控扩频位同步指示}
+      - {system: 测传分系统, code: TMC039_b1, name: 测控B机遥控扩频载波锁定指示}
+      - {system: 测传分系统, code: TMC039_b2, name: 测控B机遥控扩频伪码锁定指示}
+      - {system: 测传分系统, code: TMC039_b3, name: 测控B机遥控扩频位同步指示}
+      - {system: 电源控制系统, code: TMU017, name: 能源危机标识}
+      - {system: 测传分系统, code: TMU106_b0, name: 通信帧头/首帧丢失错误标志-X频段测控数传一体机A}
+      - {system: 测传分系统, code: TMU106_b1, name: 通信帧头/首帧丢失错误标志-X频段测控数传一体机B}
+      - {system: 综合电子, code: TMU009, name: 直接指令计数}
+      - {system: 综合电子, code: TMU012, name: 注数发送计数}
+      - {system: 综合电子, code: TMU024_b6, name: 延时遥测记录准禁标志}
+      - {system: 综合电子, code: TMU022, name: 强制执行分离程序计时-高（秒）}
+      - {system: 综合电子, code: TMU091, name: 上注数据包计数}
+      - {system: 综合电子, code: TMU036, name: 上次正确指令编号}
+      - {system: 综合电子, code: TMU014, name: 看门狗复位计数}
+      - {system: 热控分系统, code: TMU227, name: 蓄电池组温度1}
+      - {system: 热控分系统, code: TMU228, name: 蓄电池组温度2}
+      - {system: 电源控制系统, code: TMU431_b0, name: 04AH_自主切机准禁状态}
+      - {system: 电源控制系统, code: TMU441, name: 05AH_自主切机准禁状态}
+      - {system: 电源控制系统, code: TMU143, name: 母线电流检测}
+      - {system: 电源控制系统, code: TMU145, name: 母线电压检测}
+      - {system: 电源控制系统, code: TMH025, name: 蓄电池组母线电流检测}
+      - {system: 电源控制系统, code: TMK4011, name: 能量预警标志}
+      - {system: 电源控制系统, code: TMK4014, name: 阳照区时间长度超过30分钟未建立稳定标志}
+      - {system: 姿轨控, code: TMK4023, name: 陀螺A状态}
+      - {system: 姿轨控, code: TMK4027, name: 陀螺B状态}
+      - {system: 姿轨控, code: TMK4608, name: 星敏A自身有效性标志}
+      - {system: 姿轨控, code: TMK4619, name: 星敏B自身有效性标志}
+      - {system: 姿轨控, code: TMK4314, name: 反作用飞轮X的状态}
+      - {system: 姿轨控, code: TMK4315, name: 反作用飞轮Y的状态}
+      - {system: 姿轨控, code: TMK4316, name: 反作用飞轮Z的状态}
+      - {system: 姿轨控, code: TMK4317, name: 反作用飞轮S的状态}
+      - {system: 姿轨控, code: TMK7705, name: T177姿态确定方式}
+      - {system: 姿轨控, code: TMK4817, name: 惯性系角速度确定模式}
+      - {system: 姿轨控, code: TMK4017, name: 工作模式锁定标志}
+      - {system: 姿轨控, code: TMK4004, name: 当前控制模式}
+      - {system: 姿轨控, code: TMK4409, name: 太敏使用标志}
+      - {system: 姿轨控, code: TMK4020, name: 陀螺A-X轴角速度}
+      - {system: 姿轨控, code: TMK4021, name: 陀螺A-Y轴角速度}
+      - {system: 姿轨控, code: TMK4022, name: 陀螺A-Z轴角速度}
+      - {system: 姿轨控, code: TMK4024, name: 陀螺B-X轴角速度}
+      - {system: 姿轨控, code: TMK4025, name: 陀螺B-Y轴角速度}
+      - {system: 姿轨控, code: TMK4026, name: 陀螺B-Z轴角速度}
+    display_mappings:
+      TMC009_b1: {'0': 失锁, '1': 锁定}
+      TMC009_b2: {'0': 失锁, '1': 锁定}
+      TMC009_b3: {'0': 未同步, '1': 同步}
+      TMC039_b1: {'0': 失锁, '1': 锁定}
+      TMC039_b2: {'0': 失锁, '1': 锁定}
+      TMC039_b3: {'0': 未同步, '1': 同步}
+      TMU017: {'170': 能源异常, '85': 能源正常}
+      TMU106_b0: {'0': 正常, '1': 超时, '2': '不符合帧格式要求，没有帧头'}
+      TMU106_b1: {'0': 正常, '1': 超时, '2': '不符合帧格式要求，没有帧头'}
+      TMK4011: {'0': 未预警, '1': 预警}
+      TMK4014: {'0': 未触发, '1': 触发}
+      TMK4023: {'0': 角速度超限, '12': 内部状态无效, '15': 与上一拍判比未通过, '240': 数据卡死, '255': 有效, '3': 通讯异常}
+      TMK4027: {'0': 角速度超限, '12': 内部状态无效, '15': 与上一拍判比未通过, '240': 数据卡死, '255': 有效, '3': 通讯异常}
+      TMK4608: {'12': 内部状态无效, '15': 与上一拍判比通不过, '192': 四元数平方和超差, '255': 有效, '3': 通讯异常, '48': 数据卡死}
+      TMK4619: {'12': 内部状态无效, '15': 与上一拍判比通不过, '192': 四元数平方和超差, '255': 有效, '3': 通讯异常, '48': 数据卡死}
+      TMK4314: {'0': 故障, '1': 正常}
+      TMK4315: {'0': 故障, '1': 正常}
+      TMK4316: {'0': 故障, '1': 正常}
+      TMK4317: {'0': 故障, '1': 正常}
+      TMK7705: {'0': 找太阳或初态无基准, '1': 陀螺积分, '16': 单星敏, '17': '单星敏+陀螺', '255': 定姿故障, '32': 双星敏, '33': '双星敏+陀螺', '49': '太敏+陀螺'}
+      TMK4817: {'0': 无法定角速度, '1': EKF, '2': 陀螺, '3': 双星敏差分, '4': 单星敏差分}
+      TMK4017: {'0': 不锁定, '1': 锁定}
+      TMK4004: {'0': 主动段不控模式, '1': 磁阻尼模式, '17': 三轴稳定对日模式, '19': 三轴稳定对地模式, '2': 帆板展开等待模式, '21': 轨控模式, '3': 安全对日模式}
+      TMK4409: {'170': A, '85': B}
+    rules:
+      TMU017: {kind: discrete, value_domain: state_text, normal_values: ['能源正常'], abnormal_values: ['能源异常'], display: {能源正常: 能源正常, 能源异常: 能源异常}}
+      TMU106_b0: {kind: discrete, value_domain: state_text, normal_values: ['正常'], abnormal_values: ['超时', '帧格式错误', '不符合帧格式要求，没有帧头'], display: {正常: 正常, 超时: 超时, 帧格式错误: 帧格式错误, '不符合帧格式要求，没有帧头': '不符合帧格式要求，没有帧头'}}
+      TMU106_b1: {kind: discrete, value_domain: state_text, normal_values: ['正常'], abnormal_values: ['超时', '帧格式错误', '不符合帧格式要求，没有帧头'], display: {正常: 正常, 超时: 超时, 帧格式错误: 帧格式错误, '不符合帧格式要求，没有帧头': '不符合帧格式要求，没有帧头'}}
+      TMK4011: {kind: discrete, value_domain: state_text, normal_values: ['未预警'], abnormal_values: ['预警'], display: {未预警: 未预警, 预警: 预警}}
+      TMK4014: {kind: discrete, value_domain: state_text, normal_values: ['未触发'], abnormal_values: ['触发'], display: {未触发: 未触发, 触发: 触发}}
+      TMK4023: {kind: discrete, value_domain: state_text, normal_values: ['有效'], abnormal_values: ['角速度超限', '内部状态无效', '与上一拍判比未通过', '数据卡死', '通讯异常'], display: {有效: 有效, 角速度超限: 角速度超限, 内部状态无效: 内部状态无效, 与上一拍判比未通过: 与上一拍判比未通过, 数据卡死: 数据卡死, 通讯异常: 通讯异常}}
+      TMK4027: {kind: discrete, value_domain: state_text, normal_values: ['有效'], abnormal_values: ['角速度超限', '内部状态无效', '与上一拍判比未通过', '数据卡死', '通讯异常'], display: {有效: 有效, 角速度超限: 角速度超限, 内部状态无效: 内部状态无效, 与上一拍判比未通过: 与上一拍判比未通过, 数据卡死: 数据卡死, 通讯异常: 通讯异常}}
+      TMK4608: {kind: discrete, value_domain: state_text, normal_values: ['有效'], abnormal_values: ['内部状态无效', '与上一拍判比通不过', '四元数平方和超差', '通讯异常', '数据卡死'], display: {有效: 有效, 内部状态无效: 内部状态无效, 与上一拍判比通不过: 与上一拍判比通不过, 四元数平方和超差: 四元数平方和超差, 通讯异常: 通讯异常, 数据卡死: 数据卡死}}
+      TMK4619: {kind: discrete, value_domain: state_text, normal_values: ['有效'], abnormal_values: ['内部状态无效', '与上一拍判比通不过', '四元数平方和超差', '通讯异常', '数据卡死'], display: {有效: 有效, 内部状态无效: 内部状态无效, 与上一拍判比通不过: 与上一拍判比通不过, 四元数平方和超差: 四元数平方和超差, 通讯异常: 通讯异常, 数据卡死: 数据卡死}}
+      TMK4314: {kind: discrete, value_domain: state_text, normal_values: ['正常'], abnormal_values: ['故障'], display: {正常: 正常, 故障: 故障}}
+      TMK4315: {kind: discrete, value_domain: state_text, normal_values: ['正常'], abnormal_values: ['故障'], display: {正常: 正常, 故障: 故障}}
+      TMK4316: {kind: discrete, value_domain: state_text, normal_values: ['正常'], abnormal_values: ['故障'], display: {正常: 正常, 故障: 故障}}
+      TMK4317: {kind: discrete, value_domain: state_text, normal_values: ['正常'], abnormal_values: ['故障'], display: {正常: 正常, 故障: 故障}}
+      TMK7705: {kind: discrete, value_domain: state_text, normal_values: ['找太阳或初态无基准', '陀螺积分', '单星敏', '单星敏+陀螺', '双星敏', '双星敏+陀螺', '太敏+陀螺'], abnormal_values: ['定姿故障'], display: {找太阳或初态无基准: 找太阳或初态无基准, 陀螺积分: 陀螺积分, 单星敏: 单星敏, '单星敏+陀螺': '单星敏+陀螺', 双星敏: 双星敏, '双星敏+陀螺': '双星敏+陀螺', '太敏+陀螺': '太敏+陀螺', 定姿故障: 定姿故障}}
+      TMK4817: {kind: discrete, value_domain: state_text, normal_values: ['EKF', '陀螺', '双星敏差分', '单星敏差分'], abnormal_values: ['无法定角速度'], display: {EKF: EKF, 陀螺: 陀螺, 双星敏差分: 双星敏差分, 单星敏差分: 单星敏差分, 无法定角速度: 无法定角速度}}
+  measurement:
+    parameters:
+      - {category: 应答机A, code: TMC009_b0, name: 测控A机遥控捕获指示}
+      - {category: 应答机A, code: TMC009_b1, name: 测控A机遥控扩频载波锁定指示}
+      - {category: 应答机A, code: TMC009_b2, name: 测控A机遥控扩频伪码锁定指示}
+      - {category: 应答机A, code: TMC009_b3, name: 测控A机遥控扩频位同步指示}
+      - {category: 应答机A, code: TMC009_b4, name: 测控A机遥控帧同步}
+      - {category: 应答机A, code: TMC010_b0, name: 测控A机射频接收1级锁定指示}
+      - {category: 应答机A, code: TMC010_b1, name: 测控A机射频接收2级锁定指示}
+      - {category: 应答机A, code: TMC010_b2, name: 测控A机射频发射1级锁定指示}
+      - {category: 应答机A, code: TMC010_b3, name: 测控A机射频发射2级锁定指示}
+      - {category: 应答机B, code: TMC039_b0, name: 测控B机遥控捕获指示}
+      - {category: 应答机B, code: TMC039_b1, name: 测控B机遥控扩频载波锁定指示}
+      - {category: 应答机B, code: TMC039_b2, name: 测控B机遥控扩频伪码锁定指示}
+      - {category: 应答机B, code: TMC039_b3, name: 测控B机遥控扩频位同步指示}
+      - {category: 应答机B, code: TMC039_b4, name: 测控B机遥控帧同步}
+      - {category: 应答机B, code: TMC040_b0, name: 测控B机射频接收1级锁定指示}
+      - {category: 应答机B, code: TMC040_b1, name: 测控B机射频接收2级锁定指示}
+      - {category: 应答机B, code: TMC040_b2, name: 测控B机射频发射1级锁定指示}
+      - {category: 应答机B, code: TMC040_b3, name: 测控B机射频发射2级锁定指示}
+      - {category: 数传, code: TMC109_b0, name: 数传射频接收1级锁定指示}
+      - {category: 数传, code: TMC109_b1, name: 数传射频接收2级锁定指示}
+      - {category: 数传, code: TMC109_b2, name: 数传射频发射1级锁定指示}
+      - {category: 数传, code: TMC109_b3, name: 数传射频发射2级锁定指示}
+      - {category: 数传, code: TMC109_b4, name: 上注帧锁定标识}
+      - {category: 数传, code: TMC109_b5, name: 上注载波锁定标识}
+      - {category: 数传, code: TMC109_b6b7, name: 上注速率}
+      - {category: 数传, code: TMC124_b0, name: 数传刷新状态遥测}
+      - {category: 数传, code: TMC124_b1, name: 数传刷新开关遥测}
+      - {category: 上注与传输, code: TMU474, name: 文件传输状态}
+      - {category: 上注与传输, code: TMU477, name: 星间遥测数据转发准禁}
+      - {category: 上注与传输, code: TMU478, name: 星间遥控数据转发准禁}
+      - {category: 上注与传输, code: TMU479, name: 星间星历数据转发准禁}
+      - {category: 上注与传输, code: TMU480, name: 星间载荷业务数据转发准禁}
+      - {category: 上注与传输, code: TMU481, name: 重构文件发送状态}
+      - {category: 测控通信安全, code: TMU025_b0, name: 测控安全通道主自主管理准禁}
+      - {category: 测控通信安全, code: TMU025_b1, name: 测控安全通道备自主管理准禁}
+      - {category: 测控通信安全, code: TMU025_b7, name: 应答机A/B程控复位准禁}
+      - {category: 测控通信安全, code: TMU106_b0, name: 通信帧头/首帧丢失错误标志-X频段测控数传一体机A}
+    rules:
+      TMC009_b1: {kind: discrete, value_domain: state_text, normal_values: ['锁定'], abnormal_values: ['失锁'], display: {锁定: 锁定, 失锁: 失锁}}
+      TMC009_b2: {kind: discrete, value_domain: state_text, normal_values: ['锁定'], abnormal_values: ['失锁'], display: {锁定: 锁定, 失锁: 失锁}}
+      TMC009_b3: {kind: discrete, value_domain: state_text, normal_values: ['同步'], abnormal_values: ['未同步'], display: {同步: 同步, 未同步: 未同步}}
+      TMC039_b1: {kind: discrete, value_domain: state_text, normal_values: ['锁定'], abnormal_values: ['失锁'], display: {锁定: 锁定, 失锁: 失锁}}
+      TMC039_b2: {kind: discrete, value_domain: state_text, normal_values: ['锁定'], abnormal_values: ['失锁'], display: {锁定: 锁定, 失锁: 失锁}}
+      TMC039_b3: {kind: discrete, value_domain: state_text, normal_values: ['同步'], abnormal_values: ['未同步'], display: {同步: 同步, 未同步: 未同步}}
+      TMU106_b0: {kind: discrete, value_domain: state_text, normal_values: ['正常'], abnormal_values: ['超时', '帧格式错误'], display: {正常: 正常, 超时: 超时, 帧格式错误: 帧格式错误}}
+  thermal:
+    parameters:
+      - {category: 核心温度, code: TMU213, name: SADM温度1, minimum: -20, maximum: 100}
+      - {category: 核心温度, code: TMU214, name: SADM温度2, minimum: -20, maximum: 100}
+      - {category: 核心温度, code: TMU227, name: 蓄电池组温度1, minimum: -10, maximum: 100}
+      - {category: 核心温度, code: TMU228, name: 蓄电池组温度2, minimum: -10, maximum: 100}
+      - {category: 部件温度, code: TMU201, name: 反作用飞轮X温度1, minimum: -20, maximum: 100}
+      - {category: 部件温度, code: TMU202, name: 反作用飞轮X温度2, minimum: -20, maximum: 100}
+      - {category: 部件温度, code: TMU203, name: 反作用飞轮Y温度1, minimum: -20, maximum: 100}
+      - {category: 部件温度, code: TMU204, name: 反作用飞轮Y温度2, minimum: -20, maximum: 100}
+      - {category: 部件温度, code: TMU205, name: 反作用飞轮Z温度1, minimum: -20, maximum: 100}
+      - {category: 部件温度, code: TMU206, name: 反作用飞轮Z温度2, minimum: -20, maximum: 100}
+      - {category: 部件温度, code: TMU207, name: 反作用飞轮S温度1, minimum: -20, maximum: 100}
+      - {category: 部件温度, code: TMU208, name: 反作用飞轮S温度2, minimum: -20, maximum: 100}
+      - {category: 部件温度, code: TMU209, name: 星敏感器A温度1, minimum: -40, maximum: 60}
+      - {category: 部件温度, code: TMU210, name: 星敏感器A温度2, minimum: -40, maximum: 60}
+      - {category: 部件温度, code: TMU211, name: 星敏感器B温度1, minimum: -40, maximum: 60}
+      - {category: 部件温度, code: TMU212, name: 星敏感器B温度2, minimum: -40, maximum: 60}
+    heater_links:
+      TMU213: {autonomy_code: TMU109_b26, switch_code: TMU110_b26}
+      TMU214: {autonomy_code: TMU109_b26, switch_code: TMU110_b26}
+      TMU227: {autonomy_code: TMU109_b3, switch_code: TMU110_b3}
+      TMU228: {autonomy_code: TMU109_b7, switch_code: TMU110_b7}
+      TMU201: {autonomy_code: TMU109_b25, switch_code: TMU110_b25}
+      TMU202: {autonomy_code: TMU109_b25, switch_code: TMU110_b25}
+      TMU203: {autonomy_code: TMU109_b33, switch_code: TMU110_b33}
+      TMU204: {autonomy_code: TMU109_b33, switch_code: TMU110_b33}
+      TMU205: {autonomy_code: TMU109_b41, switch_code: TMU110_b41}
+      TMU206: {autonomy_code: TMU109_b41, switch_code: TMU110_b41}
+      TMU207: {autonomy_code: TMU109_b2, switch_code: TMU110_b2}
+      TMU208: {autonomy_code: TMU109_b2, switch_code: TMU110_b2}
+      TMU209: {autonomy_code: TMU109_b10, switch_code: TMU110_b10}
+      TMU210: {autonomy_code: TMU109_b10, switch_code: TMU110_b10}
+      TMU211: {autonomy_code: TMU109_b18, switch_code: TMU110_b18}
+      TMU212: {autonomy_code: TMU109_b18, switch_code: TMU110_b18}
+  router:
+    parameters:
+      - {category: 系统资源, code: TML006, name: CPU占用率}
+      - {category: 系统资源, code: TML007, name: 内存占用率}
+      - {category: 系统资源, code: TML008, name: 磁盘占用率}
+      - {category: 系统状态, code: TML013, name: 自检状态}
+      - {category: 系统状态, code: TML017, name: 最后一次上注文件状态}
+      - {category: 端口状态, code: TML021, name: 管理口状态}
+      - {category: 端口状态, code: TML022, name: 接口Ethernet1状态}
+      - {category: 端口状态, code: TML029, name: 接口Ethernet2状态}
+      - {category: 端口状态, code: TML036, name: 接口Ethernet4状态}
+      - {category: 端口状态, code: TML043, name: 接口Ethernet5状态}
+      - {category: 端口状态, code: TML050, name: 接口Ethernet6状态}
+      - {category: 端口状态, code: TML057, name: 接口Ethernet7状态}
+      - {category: 端口状态, code: TML064, name: 接口Ethernet8状态}
+      - {category: 端口状态, code: TML071, name: 接口Ethernet9状态}
+      - {category: 端口状态, code: TML078, name: 接口Ethernet10状态}
+      - {category: 端口状态, code: TML085, name: 接口Ethernet12状态}
+      - {category: 端口状态, code: TML092, name: 接口Ethernet13状态}
+      - {category: 端口状态, code: TML099, name: 接口Ethernet14状态}
+      - {category: 端口状态, code: TML106, name: 接口Ethernet15状态}
+      - {category: 端口状态, code: TML113, name: 接口Ethernet16状态}
+      - {category: 端口状态, code: TML120, name: 接口Ethernet17状态}
+      - {category: 端口状态, code: TML127, name: 接口Ethernet18状态}
+    rules:
+      TML006: {kind: bin, value_domain: raw, bins: [0, 30, 50, 80, 100], labels: [正常, 较高, 高, 严重]}
+      TML007: {kind: bin, value_domain: raw, bins: [0, 30, 50, 80, 100], labels: [正常, 较高, 高, 严重]}
+      TML008: {kind: bin, value_domain: raw, bins: [0, 30, 50, 80, 100], labels: [正常, 较高, 高, 严重]}
+      TML013: {kind: discrete, value_domain: state_text, normal_values: ['正常'], abnormal_values: ['异常'], display: {正常: 正常, 异常: 异常}}
+      TML017: {kind: discrete, value_domain: state_text, normal_values: ['正常'], abnormal_values: [], display: {正常: 正常}}
+      TML021: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML022: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML029: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML036: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML043: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML050: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML057: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML064: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML071: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML078: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML085: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML092: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML099: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML106: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML113: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML120: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}
+      TML127: {kind: discrete, value_domain: state_text, normal_values: ['开启'], abnormal_values: ['关闭'], display: {开启: 开启, 关闭: 关闭, 未知: 未知}}

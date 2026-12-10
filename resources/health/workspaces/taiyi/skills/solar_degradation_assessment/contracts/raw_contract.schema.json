@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "solar_degradation_limited_raw_v1",
+  "type": "object",
+  "required": ["meta", "raw_result"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["task_id", "diagnosis_function", "satellite", "input_time", "data_time"],
+      "properties": {
+        "task_id": {"const": "Q12"},
+        "diagnosis_function": {"const": "solar_array_degradation_assessment"},
+        "satellite": {"type": "string", "minLength": 1},
+        "input_time": {
+          "type": "object",
+          "required": ["start_time", "end_time"],
+          "properties": {
+            "start_time": {"type": "string", "minLength": 1},
+            "end_time": {"type": "string", "minLength": 1}
+          }
+        },
+        "data_time": {
+          "type": "object",
+          "required": ["开始时间", "结束时间"],
+          "properties": {
+            "开始时间": {"type": "string", "minLength": 1},
+            "结束时间": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "raw_result": {
+      "type": "object",
+      "required": ["key_parameters", "full_data"],
+      "properties": {
+        "key_parameters": {
+          "type": "object",
+          "required": ["相对平均衰降率", "数据质量"],
+          "properties": {
+            "相对平均衰降率": {"type": "null"},
+            "数据质量": {
+              "type": "object",
+              "required": [
+                "匹配文件数",
+                "原始总行数",
+                "合并时间点数",
+                "对齐后行数",
+                "完整数值行数",
+                "工况候选数",
+                "有效证据点数",
+                "筛除原因计数",
+                "对齐策略摘要",
+                "候选事件",
+                "有效证据筛选",
+                "候选拒绝原因计数"
+              ],
+              "properties": {
+                "匹配文件数": {"type": "integer", "minimum": 0},
+                "原始总行数": {"type": "integer", "minimum": 0},
+                "合并时间点数": {"type": "integer", "minimum": 0},
+                "对齐后行数": {"type": "integer", "minimum": 0},
+                "完整数值行数": {"type": "integer", "minimum": 0},
+                "工况候选数": {"type": "integer", "minimum": 0},
+                "有效证据点数": {"type": "integer", "minimum": 0, "maximum": 1},
+                "筛除原因计数": {"type": "object"},
+                "对齐策略摘要": {"type": "string", "minLength": 1},
+                "候选事件": {"type": "object", "minProperties": 1},
+                "有效证据筛选": {"type": "object", "minProperties": 1},
+                "候选拒绝原因计数": {
+                  "type": "object",
+                  "additionalProperties": {"type": "integer", "minimum": 0}
+                }
+              }
+            }
+          }
+        },
+        "full_data": {
+          "type": "object",
+          "required": ["太阳阵衰降评估数据", "候选事件证据"],
+          "properties": {
+            "太阳阵衰降评估数据": {"type": "array", "maxItems": 1},
+            "候选事件证据": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "时间",
+                  "原始候选判据电流_A",
+                  "滤波电流判据_A",
+                  "母线电压_V",
+                  "帆板太阳夹角_deg",
+                  "筛选结果",
+                  "拒绝原因"
+                ],
+                "properties": {
+                  "时间": {"type": "string", "minLength": 1},
+                  "原始候选判据电流_A": {"type": ["number", "null"]},
+                  "滤波电流判据_A": {"type": ["number", "null"]},
+                  "母线电压_V": {"type": ["number", "null"]},
+                  "帆板太阳夹角_deg": {"type": ["number", "null"]},
+                  "筛选结果": {"enum": ["有效", "拒绝"]},
+                  "拒绝原因": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1},
+                    "uniqueItems": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

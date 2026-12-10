@@ -1,0 +1,24 @@
+schema_version: battery_aging_report_v1_1
+business_id: battery_aging_assessment
+business_name: 蓄电池工况与寿命评估
+template:
+  id: battery_aging
+  version: v1.1
+timezone: Asia/Shanghai
+pages:
+  - conclusion_and_coverage
+  - condition_evidence
+  - incremental_capacity_and_quality
+required_artifacts:
+  - source_ref
+  - report_markdown
+  - condition_duration_capacity_chart
+  - voltage_evidence_chart
+  - incremental_capacity_chart
+prohibited_quantitative_outputs:
+  - soh
+  - capacity_degradation_rate
+  - internal_resistance
+  - cycle_count
+  - working_temperature
+  - remaining_life
