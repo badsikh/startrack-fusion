@@ -254,6 +254,11 @@ body,
 .fx-turn {
   margin-bottom: 28px;
 }
+.fx-turn:focus {
+  outline: 2px solid var(--mint);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
 .fx-question {
   background: #192630;
   border: 1px solid #283947;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { createRoot } from "react-dom/client";
 import Markdown from "react-markdown";
 import type { Nodes, Root } from "hast";
@@ -12,6 +12,7 @@ import {
   History,
   Plus,
   ArrowUp,
+  ArrowLeft,
   Square,
   ChevronDown,
   ChevronRight,
@@ -52,6 +53,16 @@ type Turn = {
   created: number;
   finished?: number;
 };
+type WorkTab = "overview" | "chat" | "planning" | "health" | "command" | "records" | "data";
+function resultTab(turn: Turn): WorkTab {
+  switch (turn.result?.kind) {
+    case "command": return "command";
+    case "health": return "health";
+    case "knowledge": return "data";
+  }
+  if (turn.task?.mode === "reply") return "chat";
+  return turn.task?.mode || Array.isArray(turn.result?.rows) ? "planning" : "chat";
+}
 const tokenKey = "qwenpaw_auth_token";
 const api = async (path: string, body?: Obj, method?: string) => {
   const response = await fetch("/api/" + path, {
@@ -860,7 +871,7 @@ const tabs = [
 ] as const;
 function App() {
   const [signed, Auth] = useState(!!localStorage.getItem(tokenKey)),
-    [tab, T] = useState("overview"),
+    [view, setView] = useState<{ tab: WorkTab; active: Turn | null }>({ tab: "overview", active: null }),
     [catalog, Catalog] = useState<Obj | null>(null),
     [coverage, Coverage] = useState<Obj | null>(null),
     [sid, Sid] = useState(
@@ -878,7 +889,6 @@ function App() {
     [historyOpen, HistoryOpen] = useState(false),
     [showChat, ShowChat] = useState(true),
     [sending, Sending] = useState(false),
-    [active, Active] = useState<Turn | null>(null),
     [filter, Filter] = useState(""),
     [allReceipts, AllReceipts] = useState<Obj[]>([]),
     [datasets, Datasets] = useState<Obj[]>([]),
@@ -893,10 +903,43 @@ function App() {
     [searching, Searching] = useState(false);
   const scroll = useRef<HTMLDivElement>(null),
     input = useRef<HTMLTextAreaElement>(null),
-    seen = useRef(new Set<string>());
-  const section = ["overview", "planning", "health"].includes(tab)
-    ? "overview"
-    : tab;
+    workspace = useRef<HTMLElement>(null),
+    body = useRef<HTMLDivElement>(null),
+    homeButton = useRef<HTMLButtonElement>(null),
+    knowledgeResult = useRef<HTMLElement>(null),
+    pendingFocus = useRef(false),
+    autoOpen = useRef<string | null>(null),
+    currentSid = useRef(sid);
+  const { tab, active } = view;
+  const section = tab === "records" || tab === "data" ? tab : "overview";
+  const navigate = useCallback((destination: WorkTab, item: Turn | null = null) => {
+    autoOpen.current = null;
+    pendingFocus.current = true;
+    HistoryOpen(false);
+    if (destination === "chat") ShowChat(true);
+    setView({ tab: destination, active: item });
+  }, []);
+  useLayoutEffect(() => {
+    if (!pendingFocus.current) return;
+    if (tab === "chat") {
+      const turn = active ?? turns.at(-1);
+      const target = turn && document.getElementById("fx-turn-" + turn.id);
+      if (!target) {
+        scroll.current?.scrollIntoView({ block: "nearest" });
+        return;
+      }
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+    } else if (tab === "data" && active && knowledgeResult.current) {
+      knowledgeResult.current.focus({ preventScroll: true });
+      knowledgeResult.current.scrollIntoView({ block: "start" });
+    } else {
+      body.current?.scrollTo(0, 0);
+      workspace.current?.scrollTo(0, 0);
+      if (tab === "overview") homeButton.current?.focus({ preventScroll: true });
+    }
+    pendingFocus.current = false;
+  }, [view, turns, showChat]);
   const busy = sending || turns.at(-1)?.status === "running";
   const trackedAsset =
     assets.find((asset) => asset.id === selected) ?? assets[0];
@@ -979,12 +1022,13 @@ function App() {
     if (!signed) return;
     localStorage.setItem("fusion_conversation", sid);
     let live = true;
-    Turns([]);
-    Active(null);
     const refresh = () =>
       st("conversations/" + sid)
         .then((items) => {
-          if (live) Turns(items);
+          if (live && currentSid.current === sid) Turns((current) => [
+            ...items,
+            ...current.filter((turn) => !items.some((item: Turn) => item.id === turn.id)),
+          ]);
         })
         .catch((e) => live && reportError(e.message));
     refresh();
@@ -1011,65 +1055,51 @@ function App() {
   }, [runningKey, reportError]);
   useEffect(() => {
     const latest = turns.at(-1);
-    if (latest?.status === "done" && !seen.current.has(latest.id)) {
-      seen.current.add(latest.id);
-      if (latest.result?.kind === "health") {
-        Active(latest);
-        T("health");
+    if (latest?.status === "done" && autoOpen.current === latest.id) {
+      const destination = resultTab(latest);
+      autoOpen.current = null;
+      if (destination === "health") {
         if (latest.task?.source) Source(latest.task.source);
         if (latest.task?.scenario) Scenario(latest.task.scenario);
-      } else if (latest.task?.mode && latest.task.mode !== "reply") {
-        Active(latest);
-        T("planning");
-      } else if (latest.result?.kind === "command") {
-        Active(latest);
-        T("overview");
-      } else if (latest.result?.kind === "knowledge") {
-        Active(latest);
-        T("data");
       }
+      if (destination !== "chat") navigate(destination, latest);
       reloadHistory();
     }
-    if (scroll.current) {
+    if (scroll.current && tab !== "chat") {
       const s = scroll.current;
       if (s.scrollHeight - s.scrollTop - s.clientHeight < 400)
         s.scrollTop = s.scrollHeight;
     }
-  }, [turns, reloadHistory]);
-  const newChat = () => {
-    Sid(crypto.randomUUID());
-    Turns([]);
-    Active(null);
-    T("overview");
-    Prompt("");
-    HistoryOpen(false);
+  }, [turns, reloadHistory, navigate, tab]);
+  const selectConversation = (id: string) => {
+    if (currentSid.current !== id) {
+      currentSid.current = id;
+      Turns([]);
+      Sid(id);
+    }
   };
-  const openHistory = async (id: string) => {
-    Sid(id);
-    Active(null);
-    T("overview");
-    HistoryOpen(false);
+  const newChat = () => {
+    selectConversation(crypto.randomUUID());
+    navigate("overview");
+    Prompt("");
+  };
+  const openHistory = (id: string) => {
+    selectConversation(id);
+    navigate("chat");
   };
   const showResult = (item: Turn) => {
-    Active(item);
-    T(
-      item.result?.kind === "health"
-        ? "health"
-        : item.result?.kind === "command"
-        ? "overview"
-        : item.result?.kind === "knowledge"
-        ? "data"
-        : "planning",
-    );
+    navigate(resultTab(item), item);
   };
   async function send(override?: string, forceAgent?: string) {
     const text = override ?? prompt;
     if (!text.trim() || busy) return;
+    const id = crypto.randomUUID();
+    autoOpen.current = id;
     Sending(true);
     Prompt("");
     try {
       const item = await st("conversations/" + sid, {
-        id: crypto.randomUUID(),
+        id,
         question: text,
         parent: turns.at(-1)?.id || null,
         agent: forceAgent || agent,
@@ -1077,6 +1107,8 @@ function App() {
         scenario,
         sim_asset: trackedAsset.id,
       });
+      reloadHistory();
+      if (currentSid.current !== sid) return;
       Turns((p) => [...p.filter((t) => t.id !== item.id), item]);
       setTimeout(
         () =>
@@ -1087,6 +1119,7 @@ function App() {
         50,
       );
     } catch (e) {
+      if (currentSid.current !== sid) return;
       Prompt(text);
       reportError(String(e));
     } finally {
@@ -1118,9 +1151,9 @@ function App() {
     active?.result?.kind === "health"
       ? active
       : [...turns].reverse().find((t) => t.result?.kind === "health");
-  const focusedPlan = active?.task?.mode
+  const focusedPlan = active && resultTab(active) === "planning"
     ? active
-    : [...turns].reverse().find((t) => t.task?.mode);
+    : [...turns].reverse().find((t) => t.status === "done" && resultTab(t) === "planning");
   const docDownload = (id: string, name: string) =>
     download("fusion/documents/" + id, name).catch((e) =>
       reportError(e.message),
@@ -1140,12 +1173,16 @@ function App() {
           {tabs.map(([id, label, Icon]) => (
             <button
               key={id}
+              ref={id === "overview" ? homeButton : undefined}
               className={section === id ? "active" : ""}
-              onClick={() => T(id)}
-              aria-current={section === id ? "page" : undefined}
+              onClick={() => navigate(id)}
+              aria-current={tab === id ? "page" : undefined}
             >
-              <Icon size={16} />
-              {label}
+              {id === "overview" && tab !== "overview" ? (
+                <><ArrowLeft size={16} />返回首页</>
+              ) : (
+                <><Icon size={16} />{label}</>
+              )}
             </button>
           ))}
         </nav>
@@ -1155,7 +1192,10 @@ function App() {
           </span>
           <button
             aria-label={showChat ? "收起对话面板" : "展开对话面板"}
-            onClick={() => ShowChat(!showChat)}
+            onClick={() => {
+              if (showChat && tab === "chat") navigate("overview");
+              ShowChat(!showChat);
+            }}
           >
             {showChat ? (
               <PanelRightClose size={17} />
@@ -1182,8 +1222,8 @@ function App() {
           </button>
         </div>
       )}
-      <div className="fx-body">
-        <main className="fx-workspace">
+      <div className="fx-body" ref={body}>
+        <main className="fx-workspace" ref={workspace}>
           {section === "overview" && (
             <>
               <div className="fx-taskbar">
@@ -1211,15 +1251,15 @@ function App() {
                 )}
               </div>
               <div className="fx-worknav">
-                {[
+                {([
                   ["overview", "态势与执行"],
                   ["planning", "规划结果"],
                   ["health", "诊断报告"],
-                ].map(([id, label]) => (
+                ] as const).map(([id, label]) => (
                   <button
                     key={id}
-                    className={tab === id ? "active" : ""}
-                    onClick={() => T(id)}
+                    className={(tab === "chat" ? "overview" : tab) === id ? "active" : ""}
+                    onClick={() => navigate(id)}
                   >
                     {label}
                   </button>
@@ -1231,7 +1271,7 @@ function App() {
               </div>
             </>
           )}
-          {tab === "overview" && (
+          {(tab === "overview" || tab === "chat") && (
             <div className="fx-overview">
               <OrbitPanel
                 assets={assets}
@@ -1285,7 +1325,7 @@ function App() {
                                 ? "工具正在执行"
                                 : t.result?.kind === "command"
                                 ? "指令草案待核对"
-                                : t.task?.mode
+                                : resultTab(t) === "planning"
                                 ? "轨道与任务计算"
                                 : "任务答复")}
                           </small>
@@ -1295,14 +1335,6 @@ function App() {
                     ))}
                   </div>
                 </section>
-              )}
-              {active?.result?.kind === "command" && (
-                <Mission
-                  key={active.id}
-                  item={active}
-                  onError={reportError}
-                  onUpdate={refreshSimulation}
-                />
               )}
               {allReceipts.length > 0 && (
                 <Details title="最近的仿真执行回执">
@@ -1322,6 +1354,14 @@ function App() {
                 </Details>
               )}
             </div>
+          )}
+          {tab === "command" && active && (
+            <Mission
+              key={active.id}
+              item={active}
+              onError={reportError}
+              onUpdate={refreshSimulation}
+            />
           )}
           {tab === "planning" &&
             (focusedPlan ? (
@@ -1614,7 +1654,7 @@ function App() {
                 </Details>
               </section>
               {active?.result?.kind === "knowledge" && (
-                <section className="gs-panel fx-report">
+                <section className="gs-panel fx-report" ref={knowledgeResult} tabIndex={-1}>
                   <h2>资料检索结果</h2>
                   {active.result.hits.map((h: Obj) => (
                     <Details key={h.id} title={h.name} open>
@@ -1924,7 +1964,7 @@ function App() {
                 </div>
               )}
               {turns.map((t) => (
-                <article className="fx-turn" key={t.id}>
+                <article className="fx-turn" id={"fx-turn-" + t.id} key={t.id} tabIndex={-1}>
                   <div className="fx-question">{t.question}</div>
                   <div className="fx-answer">
                     {t.steps.length > 0 && (
@@ -1964,7 +2004,7 @@ function App() {
                     {t.error && <p className="fx-error">{workbenchLabel(t.error)}</p>}
                     {t.result?.text && <Text text={t.result.text} generated />}{" "}
                     {t.status === "done" &&
-                      (t.result?.kind || t.task?.mode) && (
+                      resultTab(t) !== "chat" && (
                         <div className="fx-tool-card">
                           <header>
                             {t.result?.kind === "health" ? (
