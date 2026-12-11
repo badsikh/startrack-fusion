@@ -67,7 +67,7 @@ async def interpret(text, history, previous, coverage):
     active = active if active and active.model else manager.get_active_model()
     provider = manager.get_provider(active.provider_id) if active else None
     if not provider or not hasattr(provider, "_client"):
-        raise ValueError("请在管理控制台为任务规划配置 DeepSeek 模型。")
+        raise ValueError("请在模型管理中配置任务规划使用的模型。")
     evidence = {}
     for item in reversed(history):
         result = item.get("result", {})

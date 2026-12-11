@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createRoot } from "react-dom/client";
 import Markdown from "react-markdown";
+import type { Nodes, Root } from "hast";
 import remarkGfm from "remark-gfm";
 import {
   Orbit,
@@ -28,6 +29,7 @@ import {
   Trash2,
 } from "lucide-react";
 import OrbitGlobe from "../pages/GroundStation/OrbitGlobe";
+import OrbitPanel from "../pages/GroundStation/OrbitPanel";
 import { demoAssets, orbitalPeriod } from "../pages/GroundStation/stationModel";
 import "../pages/GroundStation/station.css";
 import "./style.css";
@@ -49,7 +51,6 @@ type Turn = {
   error?: string;
   created: number;
   finished?: number;
-  model?: string;
 };
 const tokenKey = "qwenpaw_auth_token";
 const api = async (path: string, body?: Obj, method?: string) => {
@@ -110,11 +111,30 @@ const fmt = (n: any) =>
     : n == null
     ? "—"
     : String(n);
-function Text({ text }: { text: string }) {
+// Older saved tasks may still identify the workbench by its provider.
+const workbenchLabel = (text?: string | null) =>
+  (text ?? "").replace(/deepseek(?:-[a-z0-9]+(?:\.\d+)*)*(?:[ \t]*工作区)?/gi, "工作台");
+
+function workbenchProse() {
+  function rename(node: Nodes) {
+    if (node.type === "text") node.value = workbenchLabel(node.value);
+    else if ("children" in node) node.children.forEach(rename);
+  }
+  return (root: Root) => rename(root);
+}
+
+function Text({
+  text,
+  generated = false,
+}: {
+  text: string;
+  generated?: boolean;
+}) {
   return (
     <div className="fx-markdown">
       <Markdown
         remarkPlugins={[remarkGfm]}
+        rehypePlugins={generated ? [workbenchProse] : []}
         components={{
           h1: ({ children }) => <h3>{children}</h3>,
           h2: ({ children }) => <h3>{children}</h3>,
@@ -247,7 +267,7 @@ function HealthView({
       <div className="fx-section-head">
         <div>
           <span className="fx-eyebrow">HEALTH & TELEMETRY</span>
-          <h1>{r.title}</h1>
+          <h1>{workbenchLabel(r.title)}</h1>
           <p>
             {r.source.satellite} · {r.source.label}
           </p>
@@ -329,7 +349,7 @@ function HealthView({
       )}
       <section className="gs-panel fx-report">
         <h2>诊断与建议</h2>
-        <Text text={r.text} />
+        <Text text={r.text} generated />
         <div className="fx-actions">
           {(r.report_files || []).map((f: string) => (
             <button
@@ -387,82 +407,6 @@ function HealthView({
         <pre>{JSON.stringify(r.raw, null, 2)}</pre>
       </Details>
     </>
-  );
-}
-function ConstellationOverview() {
-  const [data, D] = useState<Obj | null>(null),
-    [error, E] = useState(""),
-    [index, I] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    st("constellation-scene")
-      .then((d) => {
-        if (alive) D(d);
-      })
-      .catch((e) => {
-        if (alive) E(e.message);
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-  useEffect(() => {
-    if (!data) return;
-    const start = performance.now();
-    const timer = setInterval(
-      () => I(((performance.now() - start) * 60) / 1000),
-      40,
-    );
-    return () => clearInterval(timer);
-  }, [data]);
-  const tracks = React.useMemo(
-    () =>
-      data
-        ? Object.fromEntries(
-            Object.entries(data.display_tracks).map(([name, rows]) => [
-              name,
-              (rows as number[][]).map((p, i) => ({
-                time: new Date(data.times[i] * 1000).toISOString(),
-                lat: p[0],
-                lon: p[1],
-                altKm: p[2],
-              })),
-            ]),
-          )
-        : {},
-    [data],
-  );
-  return (
-    <section
-      className="fx-constellation-art"
-      aria-label="SCS-01 原包状态闭合轨道循环示意"
-    >
-      <OrbitGlobe
-        satellites={[]}
-        selectedId=""
-        onSelect={() => {}}
-        time={0}
-        showOrbits
-        zoom={1.13}
-        resetKey={0}
-        constellation={
-          data
-            ? {
-                tracks,
-                index: 0,
-                elapsed: index,
-                periods: data.periods,
-                closed: true,
-                selected: "",
-                labels: true,
-              }
-            : undefined
-        }
-      />
-      {!data && (
-        <p className="fx-scs-loading">{error || "正在载入星座轨迹…"}</p>
-      )}
-    </section>
   );
 }
 function Replay({ item, focus }: { item: Turn; focus: number }) {
@@ -679,7 +623,7 @@ function Mission({
     <section className="gs-panel fx-report">
       <h2>{isSim ? "沙盘控制指令" : "成像任务指令"}</h2>
       <p className="fx-muted">人工确认后提交至本机模拟端 · 回执持久保存</p>
-      {error && <p className="fx-error">{error}</p>}
+      {error && <p className="fx-error">{workbenchLabel(error)}</p>}
       {readiness && (
         <Details title="任务执行条件核对" open>
           <div className="fx-readiness">
@@ -880,7 +824,7 @@ function PlanView({
             本轮未产生符合条件的窗口。可检查数据覆盖和约束。
           </p>
         )}
-        {r.text && <Text text={r.text} />}
+        {r.text && <Text text={r.text} generated />}
       </section>
       {r.selected?.length > 0 && item.task?.mode === "plan" && (
         <Mission item={item} onError={onError} onUpdate={onUpdate} />
@@ -954,6 +898,8 @@ function App() {
     ? "overview"
     : tab;
   const busy = sending || turns.at(-1)?.status === "running";
+  const trackedAsset =
+    assets.find((asset) => asset.id === selected) ?? assets[0];
   const reportError = useCallback(
     (s: string) => ErrorMsg(s.replace(/^Error: /, "")),
     [],
@@ -962,10 +908,12 @@ function App() {
     st("fusion/simulation")
       .then((s) =>
         Assets(
-          s.assets.map((a: Obj) => ({
-            ...a,
-            period: orbitalPeriod(a.altitude),
-          })),
+          s.assets.length
+            ? s.assets.map((a: Obj) => ({
+                ...a,
+                period: orbitalPeriod(a.altitude),
+              }))
+            : demoAssets,
         ),
       )
       .catch((e) => reportError(e.message));
@@ -1127,7 +1075,7 @@ function App() {
         agent: forceAgent || agent,
         data_source: source,
         scenario,
-        sim_asset: selected,
+        sim_asset: trackedAsset.id,
       });
       Turns((p) => [...p.filter((t) => t.id !== item.id), item]);
       setTimeout(
@@ -1228,7 +1176,7 @@ function App() {
       </header>
       {error && (
         <div role="alert" className="fx-error fx-alert">
-          {error}
+          {workbenchLabel(error)}
           <button aria-label="关闭提示" onClick={() => ErrorMsg("")}>
             <X size={15} />
           </button>
@@ -1285,7 +1233,12 @@ function App() {
           )}
           {tab === "overview" && (
             <div className="fx-overview">
-              <ConstellationOverview />
+              <OrbitPanel
+                assets={assets}
+                selected={trackedAsset}
+                select={Selected}
+                initialZoom={1.3}
+              />
               <Details title="创建任务 · 规划 / 诊断 / 轨迹 / 指令">
                 <TaskCreator
                   catalog={catalog}
@@ -1324,10 +1277,10 @@ function App() {
                           )}
                         </span>
                         <div>
-                          <b>{t.result?.title || t.question}</b>
+                          <b>{workbenchLabel(t.result?.title) || t.question}</b>
                           <small>
                             {t.result?.source?.label ||
-                              t.error ||
+                              workbenchLabel(t.error) ||
                               (t.status === "running"
                                 ? "工具正在执行"
                                 : t.result?.kind === "command"
@@ -1745,13 +1698,13 @@ function App() {
                           </td>
                           <td>{c.status}</td>
                           <td>
-                            {c.implementation}
+                            {workbenchLabel(c.implementation)}
                             <br />
-                            <small>{c.entry}</small>
+                            <small>{workbenchLabel(c.entry)}</small>
                           </td>
                           <td>
                             <small>
-                              {c.verification?.summary || "尚无本轮执行证据"}
+                              {workbenchLabel(c.verification?.summary) || "尚无本轮执行证据"}
                             </small>
                           </td>
                         </tr>
@@ -1928,15 +1881,15 @@ function App() {
             </>
           )}
           <footer className="fx-footer">
-            <span>STARTRACK · QwenPaw × DeepSeek</span>
+            <span>STARTRACK · 卫星地面工作台</span>
             <span>北京时间 · 历史 / 模拟数据分源管理</span>
           </footer>
         </main>
         {showChat && (
-          <aside className="fx-sidebar" aria-label="DeepSeek 对话工作区">
+          <aside className="fx-sidebar" aria-label="工作台">
             <div className="fx-chat-head">
               <Bot size={17} />
-              <b>DeepSeek 工作区</b>
+              <b>工作台</b>
               <button
                 aria-label="会话历史"
                 onClick={() => HistoryOpen(!historyOpen)}
@@ -1989,7 +1942,7 @@ function App() {
                               <Check size={13} />
                             )}{" "}
                             {t.status === "running"
-                              ? t.steps.at(-1)?.label || "处理中"
+                              ? workbenchLabel(t.steps.at(-1)?.label) || "处理中"
                               : `${
                                   t.status === "done" ? "处理完成" : "处理结束"
                                 } · ${(
@@ -2001,15 +1954,15 @@ function App() {
                         <div>
                           {t.steps.map((s: Obj, i: number) => (
                             <p className="fx-step" key={i}>
-                              {i + 1}. {s.label}
-                              {s.detail ? " · " + s.detail : ""}
+                              {i + 1}. {workbenchLabel(s.label)}
+                              {s.detail ? " · " + workbenchLabel(s.detail) : ""}
                             </p>
                           ))}
                         </div>
                       </Details>
                     )}
-                    {t.error && <p className="fx-error">{t.error}</p>}
-                    {t.result?.text && <Text text={t.result.text} />}{" "}
+                    {t.error && <p className="fx-error">{workbenchLabel(t.error)}</p>}
+                    {t.result?.text && <Text text={t.result.text} generated />}{" "}
                     {t.status === "done" &&
                       (t.result?.kind || t.task?.mode) && (
                         <div className="fx-tool-card">
@@ -2022,7 +1975,7 @@ function App() {
                               <Orbit size={15} />
                             )}
                             <b>
-                              {t.result?.title ||
+                              {workbenchLabel(t.result?.title) ||
                                 (
                                   {
                                     command: "仿真指令草案",
@@ -2115,7 +2068,7 @@ function App() {
                   }}
                 />
                 <div className="fx-compose-bottom">
-                  <small>{turns.at(-1)?.model || "DeepSeek"} · 工具执行</small>
+                  <small>工具执行</small>
                   {busy ? (
                     <button
                       type="button"

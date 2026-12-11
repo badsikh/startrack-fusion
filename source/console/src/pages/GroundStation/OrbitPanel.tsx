@@ -20,6 +20,7 @@ type Props = {
   assets: StationAsset[];
   selected: StationAsset;
   select: (id: string) => void;
+  initialZoom?: number;
   onPlanning?: () => void;
 };
 
@@ -49,13 +50,19 @@ function readPlayback(): Playback {
   return { start: Date.now(), elapsed: 0, playing: true, speed: 30 };
 }
 
-function OrbitPanel({ assets, selected, select, onPlanning }: Props) {
+function OrbitPanel({
+  assets,
+  selected,
+  select,
+  initialZoom = 1,
+  onPlanning,
+}: Props) {
   const [playback, setPlayback] = useState(readPlayback);
   const [time, setTime] = useState(() => elapsedAt(playback, Date.now()));
   const { playing, speed } = playback;
   const [orbits, setOrbits] = useState(true);
   const [resetKey, setResetKey] = useState(0);
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(initialZoom);
   const [expanded, setExpanded] = useState(false);
   useEffect(() => {
     try {
@@ -87,7 +94,7 @@ function OrbitPanel({ assets, selected, select, onPlanning }: Props) {
     return () => window.removeEventListener("keydown", dismiss);
   }, [expanded]);
   const focus = () => {
-    setZoom(1);
+    setZoom(initialZoom);
     setResetKey((v) => v + 1);
   };
   return (

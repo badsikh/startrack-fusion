@@ -362,7 +362,7 @@
   {
     "skill": "taiyi_diagnosis",
     "status": "已适配",
-    "implementation": "本地原判据与工具结果，DeepSeek 负责解释",
+    "implementation": "工作台根据本地判据和工具结果给出解释",
     "entry": "健康诊断 → 六部分报告",
     "package": "项目实现",
     "agent": "taiyi",
@@ -387,7 +387,7 @@
     "skill": "report-media-stream",
     "status": "已适配",
     "implementation": "统一页面展示分析文本、真实工具进度、趋势与附件",
-    "entry": "DeepSeek 侧栏 / 分析结果",
+    "entry": "工作台侧栏 / 分析结果",
     "package": "项目实现",
     "agent": "yingzheng",
     "source": "resources/health + integration + teammate/startrack",
