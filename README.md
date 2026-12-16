@@ -1,12 +1,30 @@
 # StarTrack Fusion · 卫星地面工作台
 
-## 拉取后即可配置运行
+## [打开新版工作台演示](https://startrack-fusion-demo-badsikh.gratefulox3.chatgpt.site/?v=workbench-2)
 
-本分支提供统一的卫星地面工作台。首页可交互跟踪六颗仿真卫星，右侧「工作台」支持用对话发起 SCS-01 成像规划和遥测健康分析，查看计算结果、图表、报告和仿真回执。
+手机和电脑均可直接打开，无需登录。首页可以拖动地球、跟踪六颗仿真卫星。电脑上的「工作台」在地球右侧，手机上向下滑动即可看到。
 
-[仿真卫星操作演示](docs/SERVER-FUSION.md#仿真卫星操作演示)介绍如何在工作台用对话调整轨道高度、切换载荷模式，并在首页核对结果和回执。
+[![卫星地面工作台首页，左侧是三维地球和卫星参数，右侧可选择仿真指令、成像排程和蓄电池分析](docs/workbench-preview.jpg)](https://startrack-fusion-demo-badsikh.gratefulox3.chatgpt.site/?v=workbench-2)
 
-在 Ubuntu / Linux 上准备 Python 3.12、Node.js 18.20+ 和 npm，然后：
+### 试一试
+
+在「工作台」的新会话里点任一示例。要切换示例，点工作台顶部的「＋」新建对话。
+
+| 示例 | 操作和结果 |
+| --- | --- |
+| 调整天枢一号高度至 620 公里 | 核对草案，选择「模拟成功」，勾选确认框并点「确认仿真上注」。返回首页看天枢一号的轨道高度和运行周期。 |
+| 查看三城成像排程 | 查看南京、苏州、上海的 16 个候选窗口和 3 项入选安排。点选表格中的一行，查看对应时段的轨道回放。 |
+| 分析蓄电池平衡 | 查看 SCS-01-01 的模拟遥测曲线和异常判据，在「诊断与建议」下载 `report.pdf`。 |
+
+公开演示在浏览器里执行仿真指令、保存会话和回执。三城排程和蓄电池报告使用项目算法预先算好的示例。演示操作仅影响本地沙盘。
+
+[下载离线演示文件](demo/index.html)（在 GitHub 文件页点 **Download raw file**，下载后用浏览器打开） · [仿真卫星操作步骤](docs/SERVER-FUSION.md#仿真卫星操作演示)
+
+## 运行完整工作台
+
+完整服务支持模型对话、自定义成像规划、14 类健康与遥测分析以及 CSV / Excel 导入。团队开发使用 [feat/unified-satellite-workbench](https://github.com/badsikh/startrack-fusion/tree/feat/unified-satellite-workbench) 分支。
+
+在 Ubuntu 或 Linux 上准备 Python 3.12、Node.js 18.20+ 和 npm。
 
 ```bash
 git clone --branch feat/unified-satellite-workbench https://github.com/badsikh/startrack-fusion.git
@@ -19,66 +37,36 @@ cp .env.example .env
 
 打开 **http://127.0.0.1:8088/fusion.html**。登录账户自动初始化，信息保存在 `.runtime/login.json`；无需复制原服务器账户、手动恢复原包或修改源码路径。
 
-内置轨道归档、健康算法、型号参数、报告模板和明确模拟遥测，支持导入自己的 CSV / Excel。私有历史遥测、旧对话、密钥和原始私有角色提示词不公开上传。真实遥测和真实卫星上注链路仍需单独接入。
-
-完整步骤、环境要求和数据边界见 [源码部署交接](docs/SOURCE-HANDOFF.md)。旧服务器部署与本机验收记录见 [服务器交付说明](docs/SERVER-FUSION.md)。以下公开演示仍是旧静态版，与此分支的可安装后端不同。
-
-## 原公开在线演示
-
-### [点击打开卫星地面工作台](https://startrack-fusion-demo-badsikh.gratefulox3.chatgpt.site)
-
-手机或电脑浏览器均可打开，无需下载代码、安装环境或连接 SSH。会议演示版可展示三维地球、六颗模拟卫星、轨道与遥测、仿真指令、专业智能体角色和任务记录。
-
-演示页使用浏览器本地仿真，真实 AI 对话与融合版归档规划后端尚未接入该公开演示页。完整后端与算法源码保留在本仓库。
-
-备用文件：[独立演示网页](demo/index.html)，下载后用浏览器打开。
-
-面向实验室展示的中文卫星地面工作台，将三维地球首页与「星轨」成像规划融合在同一个界面。包含任务总览、成像规划、专业智能体和任务记录。
-
-## 当前功能
-
-- 三维地球、模拟卫星轨道、遥测和指令演示。
-- 基于归档轨道数据的成像窗口查询与多目标排程。
-- 将候选成像窗口放到三维地球上回放。
-- 自然语言观测需求解析、任务 JSON 下载和模拟任务回执。
-
-回执与指令演示用于模拟，不连接真实卫星指令链路。
+安装包内置轨道归档、健康算法、型号参数、报告模板和模拟遥测。实时遥测和真实卫星上注需要另行接入。安装、端口转发和数据配置见[源码部署交接](docs/SOURCE-HANDOFF.md)。
 
 ## 代码位置
 
 | 路径 | 用途 |
 | --- | --- |
-| `source/console/` | React、TypeScript、Vite 前端 |
-| `source/console/src/pages/GroundStation/` | 地面工作台、地球与成像规划界面 |
-| `backend/` | 融合版规划接口及队友算法适配层 |
-| `teammate/startrack/` | 队友的规划、排程、自然语言解析与任务模块 |
-| `teammate/skills/` | 卫星技能源码、地名数据、七份轨道归档与 DE421 星历 |
-| `source/share-demo/` | 原工作台的独立共享演示源码 |
-| `bin/` | 当前服务器的启动与工作区配置脚本 |
-| `requirements.txt` | QwenPaw 与规划后端的安装依赖 |
-| `requirements-planning.txt` | 规划适配层所需的 Python 依赖 |
-| `docs/PROJECT-STATUS.md` | 已验证的功能与后续接入点 |
-| `CONTRIBUTING.md` | 分支、提交与协作约定 |
-| `licenses/` | 保留的上游许可文件 |
+| [source/console/src/fusion/](source/console/src/fusion/) | 工作台主界面、右侧对话、任务档案和结果面板 |
+| [source/console/src/pages/GroundStation/](source/console/src/pages/GroundStation/) | 三维地球、轨道和卫星交互 |
+| [teammate/startrack/](teammate/startrack/) | 对话调度、规划、排程和仿真接口 |
+| [teammate/skills/](teammate/skills/) | 卫星技能、地名数据、轨道归档和星历 |
+| [integration/](integration/) | 遥测分析、健康算法与报告生成 |
+| [bin/](bin/) | 安装、启动与工作区配置 |
+| [demo/index.html](demo/index.html) | 与在线演示对应的独立网页 |
+| [docs/SERVER-FUSION.md](docs/SERVER-FUSION.md) | 服务器部署记录和演示步骤 |
 
 ## 前端开发
 
+启动完整服务后，在仓库根目录另开一个终端运行
+
 ```sh
-git clone https://github.com/badsikh/startrack-fusion.git
-cd startrack-fusion/source/console
-npm ci
+cd source/console
 npm run dev
 ```
 
-Vite 开发页默认使用 `http://localhost:5173`，将 `/api` 请求转发到 `http://localhost:8088`。前端开发需要一个可访问的融合版后端；只启动 Vite 不会启动 Python 服务。
+打开 `http://localhost:5173/fusion.html`。开发服务器默认将 `/api` 请求转发到 `http://localhost:8088`。
 
-```sh
-npm run build:prod
-```
+在 `source/console/` 下运行 `npx vite build --config vite.fusion.config.ts` 可重新构建统一工作台，输出目录为 `dist-fusion/`。
 
-构建结果位于 `source/console/dist/`。部署时将构建结果同步到服务使用的 `web/` 目录。不要把构建目录或 `node_modules/` 提交到仓库。
-
-## 原版后端部署（高级 / 旧入口）
+<details>
+<summary>旧版后端部署与配置</summary>
 
 本仓库收录融合版前端、后端适配层、队友算法、技能和轨道数据。Python 基础运行环境通过依赖安装：
 
@@ -96,6 +84,8 @@ python3.12 -m venv .venv
 队友原始工具中硬编码的服务凭据已在提交副本中清除。可选服务的环境变量名称见 `.env.example`；使用时复制为本地 `.env` 并按需导出。YAML 中的服务密钥应在各自本地填写。离线归档规划不需要这些外部服务凭据。
 
 仓库中的七份 `.npz` 归档和 DE421 文件用于复现原规划结果。运行日志、历史任务输出及已安装的依赖目录不纳入源码。完整服务仍需本地配置；会议演示可直接点击本文顶部的在线演示链接访问。
+
+</details>
 
 ## 一起开发
 

@@ -29,7 +29,7 @@ open 'http://127.0.0.1:28088/fusion.html'
 
 若 28088 已占用，先用 `curl --noproxy '*' http://127.0.0.1:28088/api/auth/status` 检查已有隧道，不重复开启。也可用 VS Code 转发服务器 8088，打开其显示的本地端口。网页 API 全部使用相对同源路径，不写死 58991 或 28088。保留现有 QwenPaw 账户与 DeepSeek 配置。
 
-根路径进入融合页；`/plan.html` 保留原完整规划界面；`/console` 保留原管理台。公开 `chatgpt.site` 仍是旧静态演示，没有发布本次私有服务器改动。
+根路径进入融合页，`/plan.html` 保留原规划界面，`/console` 保留原管理台。[公开工作台演示](https://startrack-fusion-demo-badsikh.gratefulox3.chatgpt.site/?v=workbench-2)采用统一工作台界面，提供浏览器本地沙盘、三城成像排程样例和模拟蓄电池报告。自定义计算与模型对话需要运行完整服务。
 
 ## 老师要求对应实现
 
