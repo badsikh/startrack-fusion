@@ -1,0 +1,30 @@
+{
+  "schema_version": "thermal_trend_layout_v2",
+  "metric_source": {
+    "kind": "assessment_rule_registry",
+    "scope": "thermal"
+  },
+  "groups": [
+    {
+      "id": "core_temperature",
+      "title": "核心温度趋势",
+      "filename": "chart_thermal_core_temp.png",
+      "codes": ["TMU213", "TMU214", "TMU227", "TMU228"],
+      "subplot": {"rows": 2, "columns": 2}
+    },
+    {
+      "id": "component_temperature_1",
+      "title": "关键部件温度趋势（1/2）",
+      "filename": "chart_thermal_component_temp_1.png",
+      "codes": ["TMU201", "TMU203", "TMU205", "TMU202", "TMU204", "TMU206"],
+      "subplot": {"rows": 2, "columns": 3}
+    },
+    {
+      "id": "component_temperature_2",
+      "title": "关键部件温度趋势（2/2）",
+      "filename": "chart_thermal_component_temp_2.png",
+      "codes": ["TMU207", "TMU209", "TMU211", "TMU208", "TMU210", "TMU212"],
+      "subplot": {"rows": 2, "columns": 3}
+    }
+  ]
+}

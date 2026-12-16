@@ -1,0 +1,27 @@
+schema_version: solar_degradation_limited_report_v1_2
+business_id: solar_degradation_assessment
+business_name: 太阳翼输出衰降评估
+template:
+  id: solar_degradation_limited
+  version: v1.2
+timezone: Asia/Shanghai
+sections:
+  - report_information
+  - preliminary_conclusion
+  - core_metrics
+  - candidate_evidence_overview
+  - candidate_event_details
+  - data_quality_and_filtering_method
+  - evidence_boundaries_and_review_recommendations
+required_artifacts:
+  - source_ref
+  - report_markdown
+  - candidate_parameter_evidence_chart
+  - candidate_daily_distribution_chart
+prohibited_outputs:
+  - degradation_rate
+  - annualized_degradation
+  - health_grade
+  - trend_direction
+  - remaining_life
+  - energy_budget_impact

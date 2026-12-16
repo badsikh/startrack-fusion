@@ -1,0 +1,9 @@
+# Tested runtime for the unified QwenPaw plugin (independent of the legacy app).
+qwenpaw==2.0.0
+-r requirements-planning.txt
+scipy
+PyYAML
+requests
+httpx
+deap
+python-dotenv

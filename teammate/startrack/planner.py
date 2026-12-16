@@ -18,9 +18,10 @@ from skyfield.framelib import itrs
 
 from sources import read_tle, ZONE
 
-team_root = Path(__file__).resolve().parents[1]
-skills_root = Path(os.environ.get("STARTRACK_SKILLS_DIR", team_root / "skills" if (team_root / "skills").is_dir() else Path(os.environ["QWENPAW_WORKING_DIR"]) / "workspaces/guihua/skills"))
-scripts = skills_root / "sat-planning/scripts"
+scripts = (
+    Path(os.environ["QWENPAW_WORKING_DIR"])
+    / "workspaces/guihua/skills/sat-planning/scripts"
+)
 sys.path.insert(0, str(scripts))
 from archive_plan import DATA, DAYS, IMAGING, orbit, site_for
 
@@ -259,7 +260,33 @@ def main(task):
         for sat in sats:
             _,lla=coords(data,sat,times,public)
             tracks[sat]=np.round(lla,6).tolist()
-        return dict(times=times.astype(int).tolist(),tracks=tracks,step=step)
+        result=dict(times=times.astype(int).tolist(),tracks=tracks,step=step)
+        if task.get("closed_display"):
+            if public:raise ValueError("闭合展示只使用原包状态。")
+            from skyfield.keplerlib import propagate
+            from sgp4.earth_gravity import wgs84 as earth_gravity
+            mu=earth_gravity.mu
+            display_tracks,periods={},{}
+            for sat in sats:
+                # Original archive is J2000 m and m/s; propagate in km and s.
+                position=data[sat](task["begin"])/1000
+                velocity=data[sat](task["begin"],1)/1000
+                energy=np.dot(velocity,velocity)/2-mu/np.linalg.norm(position)
+                if not np.isfinite(energy) or energy>=0:raise ValueError("原包状态不是可闭合椭圆轨道。")
+                semimajor=-mu/(2*energy)
+                period=2*np.pi*np.sqrt(semimajor**3/mu)
+                if not 4800<period<7200:raise ValueError("原包轨道周期超出展示范围。")
+                offset=np.linspace(0,period,361)
+                pos,vel=propagate(position,velocity,0.,offset,mu)
+                if np.linalg.norm(pos[:,-1]-pos[:,0])>1e-5:raise ValueError("轨道环闭合检查失败。")
+                # Fixed epoch orientation: an osculating orbit diagram, not an Earth-fixed history.
+                rows=np.column_stack((np.full(len(offset),task["begin"]*1000),pos.T*1000,vel.T*1000))
+                _,loc=orbit._j2000_to_ecef_and_subpoint(rows)
+                if not np.isfinite(loc).all():raise ValueError("轨道环包含无效坐标。")
+                points=np.round(loc[:,1:],6);points[-1]=points[0]
+                display_tracks[sat]=points.tolist();periods[sat]=float(period)
+            result.update(display_tracks=display_tracks,periods=periods,display_kind="archive-state-two-body-closed-orbits",display_note="原包状态推导的闭合轨道示意；固定地球朝向，不用于任务计算。")
+        return result
     if mode=="track":
         emit(step="采样卫星轨迹")
         times=np.unique(np.r_[np.arange(task["begin"],task["end"]+1,task.get("step",60)),task["end"]])

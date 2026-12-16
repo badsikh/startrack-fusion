@@ -1,6 +1,29 @@
 # StarTrack Fusion · 卫星地面工作台
 
-## 在线演示
+## 拉取后即可配置运行
+
+本分支提供统一的卫星地面工作台。首页可交互跟踪六颗仿真卫星，右侧「工作台」支持用对话发起 SCS-01 成像规划和遥测健康分析，查看计算结果、图表、报告和仿真回执。
+
+[仿真卫星操作演示](docs/SERVER-FUSION.md#仿真卫星操作演示)介绍如何在工作台用对话调整轨道高度、切换载荷模式，并在首页核对结果和回执。
+
+在 Ubuntu / Linux 上准备 Python 3.12、Node.js 18.20+ 和 npm，然后：
+
+```bash
+git clone --branch feat/unified-satellite-workbench https://github.com/badsikh/startrack-fusion.git
+cd startrack-fusion
+cp .env.example .env
+# 编辑 .env，填写 DEEPSEEK_API_KEY
+./bin/setup-workbench.sh
+./bin/start-workbench.sh
+```
+
+打开 **http://127.0.0.1:8088/fusion.html**。登录账户自动初始化，信息保存在 `.runtime/login.json`；无需复制原服务器账户、手动恢复原包或修改源码路径。
+
+内置轨道归档、健康算法、型号参数、报告模板和明确模拟遥测，支持导入自己的 CSV / Excel。私有历史遥测、旧对话、密钥和原始私有角色提示词不公开上传。真实遥测和真实卫星上注链路仍需单独接入。
+
+完整步骤、环境要求和数据边界见 [源码部署交接](docs/SOURCE-HANDOFF.md)。旧服务器部署与本机验收记录见 [服务器交付说明](docs/SERVER-FUSION.md)。以下公开演示仍是旧静态版，与此分支的可安装后端不同。
+
+## 原公开在线演示
 
 ### [点击打开卫星地面工作台](https://startrack-fusion-demo-badsikh.gratefulox3.chatgpt.site)
 
@@ -55,7 +78,7 @@ npm run build:prod
 
 构建结果位于 `source/console/dist/`。部署时将构建结果同步到服务使用的 `web/` 目录。不要把构建目录或 `node_modules/` 提交到仓库。
 
-## 后端与服务器部署
+## 原版后端部署（高级 / 旧入口）
 
 本仓库收录融合版前端、后端适配层、队友算法、技能和轨道数据。Python 基础运行环境通过依赖安装：
 

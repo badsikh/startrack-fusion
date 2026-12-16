@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "battery_aging_raw_v1",
+  "title": "Gande battery aging assessment aggregate raw contract",
+  "type": "object",
+  "required": ["meta", "raw_result"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["satellite", "input_time", "data_time", "diagnosis_function"],
+      "properties": {
+        "satellite": {"type": "string", "minLength": 1},
+        "diagnosis_function": {"const": "battery_aging_assessment"},
+        "input_time": {
+          "type": "object",
+          "required": ["start_time", "end_time"],
+          "properties": {
+            "start_time": {"type": "string", "minLength": 1},
+            "end_time": {"type": "string", "minLength": 1}
+          }
+        },
+        "data_time": {
+          "type": "object",
+          "required": ["开始时间", "结束时间"],
+          "properties": {
+            "开始时间": {"type": "string", "minLength": 1},
+            "结束时间": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "raw_result": {
+      "type": "object",
+      "required": ["key_parameters", "full_data"],
+      "properties": {
+        "key_parameters": {
+          "type": "object",
+          "required": ["总体统计"],
+          "properties": {
+            "总体统计": {
+              "type": "object",
+              "required": ["候选工况总数", "有效工况总数", "工况总数", "平均容量增量", "最大压降", "最小容量增量"],
+              "properties": {
+                "候选工况总数": {"type": "integer", "minimum": 0},
+                "有效工况总数": {"type": "integer", "minimum": 0},
+                "工况总数": {"type": "integer", "minimum": 0},
+                "平均容量增量": {"type": "number"},
+                "最大压降": {"type": "number"},
+                "最小容量增量": {"type": "number"}
+              }
+            }
+          }
+        },
+        "full_data": {
+          "type": "object",
+          "required": ["工况分析结果"],
+          "properties": {
+            "工况分析结果": {
+              "type": "object",
+              "required": ["id", "时间范围", "容量增量指标_实际", "容量增量指标_理论", "放电容量_Ah", "电压降_V", "载荷状态", "起始电压_V", "结束电压_V", "持续时间_min"],
+              "properties": {
+                "id": {"type": "array", "items": {"type": "integer"}},
+                "时间范围": {"type": "array", "items": {"type": "string"}},
+                "容量增量指标_实际": {"type": "array", "items": {"type": "number"}},
+                "容量增量指标_理论": {"type": "array", "items": {"type": "number"}},
+                "放电容量_Ah": {"type": "array", "items": {"type": "number"}},
+                "电压降_V": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}},
+                "载荷状态": {"type": "array", "items": {"type": "string"}},
+                "起始电压_V": {"type": "array", "items": {"type": "number"}},
+                "结束电压_V": {"type": "array", "items": {"type": "number"}},
+                "持续时间_min": {"type": "array", "items": {"type": "number", "minimum": 0}}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

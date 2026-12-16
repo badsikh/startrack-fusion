@@ -36,6 +36,16 @@ type GlobeProps = {
   target?: SurfaceTarget;
   onTarget?: () => void;
   replay?: { track: TrackPoint[]; index: number; satellite: string };
+  constellation?: {
+    tracks: Record<string, TrackPoint[]>;
+    index: number;
+    selected: string;
+    labels?: boolean;
+    opacity?: number;
+    closed?: boolean;
+    elapsed?: number;
+    periods?: Record<string, number>;
+  };
   centerTarget?: boolean;
   satellites: GlobeSatellite[];
   selectedId: string;
@@ -162,6 +172,59 @@ function drawArc(
       else ctx.lineTo(px, py);
     }
     if (enters) ctx.lineTo(x + next.x * radius, y - next.y * radius);
+  }
+  ctx.stroke();
+}
+
+// Clip against the projected Earth disk, not the whole rear hemisphere.
+// Rear-side orbit segments outside the limb are still visible.
+function drawVisibleTrack(
+  ctx: CanvasRenderingContext2D,
+  points: Point3[],
+  cx: number,
+  cy: number,
+  radius: number,
+) {
+  ctx.beginPath();
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1],
+      b = points[i];
+    const dx = b.x - a.x,
+      dy = b.y - a.y,
+      dz = b.z - a.z;
+    const cuts = [0, 1];
+    if (dz !== 0) {
+      const t = -a.z / dz;
+      if (t > 0 && t < 1) cuts.push(t);
+    }
+    const A = dx * dx + dy * dy,
+      B = 2 * (a.x * dx + a.y * dy),
+      C = a.x * a.x + a.y * a.y - 1;
+    const discriminant = B * B - 4 * A * C;
+    if (A > 1e-16 && discriminant >= 0) {
+      const root = Math.sqrt(discriminant);
+      for (const t of [(-B - root) / (2 * A), (-B + root) / (2 * A)])
+        if (t > 0 && t < 1) cuts.push(t);
+    }
+    cuts.sort((a, b) => a - b);
+    for (let j = 1; j < cuts.length; j++) {
+      const start = cuts[j - 1],
+        end = cuts[j],
+        mid = (start + end) / 2;
+      if (end - start < 1e-12) continue;
+      const x = a.x + dx * mid,
+        y = a.y + dy * mid,
+        z = a.z + dz * mid;
+      if (z < 0 && x * x + y * y < 1) continue;
+      ctx.moveTo(
+        cx + (a.x + dx * start) * radius,
+        cy - (a.y + dy * start) * radius,
+      );
+      ctx.lineTo(
+        cx + (a.x + dx * end) * radius,
+        cy - (a.y + dy * end) * radius,
+      );
+    }
   }
   ctx.stroke();
 }
@@ -308,10 +371,154 @@ function globeScene(
         drawArc(ctx, points, true, cx, cy, radius);
       }
     }
+    if (current().constellation) {
+      const scene = current().constellation!;
+      const labels: { name: string; x: number; y: number; color: string }[] =
+        [];
+      for (const [name, samples] of Object.entries(scene.tracks)) {
+        const points = samples.map((p) =>
+          project(geographicalPoint(p.lat, p.lon, p.altKm)),
+        );
+        const chosen = name === scene.selected;
+        const fade = scene.opacity ?? 1;
+        const color = ["SCS-01-01", "SCS-01-02"].includes(name)
+          ? "#eac783"
+          : "#8bead7";
+        if (showOrbits) {
+          if (scene.closed) {
+            // A continuous, faint full ellipse also reveals the part behind Earth.
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = 0.24;
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            points.forEach((p, i) => {
+              const x = cx + p.x * radius,
+                y = cy - p.y * radius;
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            });
+            ctx.closePath();
+            ctx.stroke();
+          }
+          // A dark under-stroke keeps real trajectories legible over clouds.
+          ctx.strokeStyle = "#061723";
+          ctx.globalAlpha = 0.25 * fade;
+          ctx.lineWidth = 2.1;
+          drawVisibleTrack(ctx, points, cx, cy, radius);
+          ctx.strokeStyle = chosen ? "#ffe0a1" : color;
+          ctx.globalAlpha = 0.43 * fade;
+          ctx.lineWidth = chosen ? 1.3 : 0.9;
+          drawVisibleTrack(ctx, points, cx, cy, radius);
+        }
+        ctx.globalAlpha = fade;
+        const sampleIndex =
+          scene.closed && scene.periods?.[name]
+            ? (((scene.elapsed ?? 0) % scene.periods[name]) /
+                scene.periods[name]) *
+              (samples.length - 1)
+            : scene.index;
+        const lo = Math.floor(sampleIndex),
+          fraction = sampleIndex - lo;
+        const first = samples[lo],
+          next = samples[Math.min(lo + 1, samples.length - 1)];
+        if (!first || !next) continue;
+        const lonDelta = ((next.lon - first.lon + 540) % 360) - 180;
+        const point = project(
+          geographicalPoint(
+            first.lat + (next.lat - first.lat) * fraction,
+            first.lon + lonDelta * fraction,
+            first.altKm + (next.altKm - first.altKm) * fraction,
+          ),
+        );
+        if (point.z >= 0 || point.x ** 2 + point.y ** 2 > 1) {
+          const x = cx + point.x * radius,
+            y = cy - point.y * radius;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.fillStyle = "#071722dd";
+          ctx.beginPath();
+          ctx.arc(0, 0, 11, 0, TAU);
+          ctx.fill();
+          ctx.rotate(-Math.PI / 5);
+          ctx.scale(1.35, 1.35);
+          ctx.fillStyle = "#f2fffa";
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 9;
+          ctx.fillRect(-2.5, -3.5, 5, 7);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = color;
+          ctx.fillRect(-10, -3.5, 6, 7);
+          ctx.fillRect(4, -3.5, 6, 7);
+          ctx.strokeStyle = "#193e48";
+          ctx.lineWidth = 0.7;
+          for (const wing of [-10, 4]) {
+            ctx.strokeRect(wing, -3.5, 6, 7);
+            ctx.beginPath();
+            ctx.moveTo(wing + 3, -3.5);
+            ctx.lineTo(wing + 3, 3.5);
+            ctx.moveTo(wing, 0);
+            ctx.lineTo(wing + 6, 0);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = "#f2fffa";
+          ctx.beginPath();
+          ctx.moveTo(-4, 0);
+          ctx.lineTo(4, 0);
+          ctx.stroke();
+          ctx.restore();
+          if (scene.labels || chosen) labels.push({ name, x, y, color });
+        }
+      }
+      // Side columns and ordered vertical spacing keep clustered satellites readable.
+      ctx.font = "600 11px ui-monospace, monospace";
+      const labelWidth = 96,
+        labelHeight = 25,
+        gap = 30;
+      for (const left of [true, false]) {
+        const column = labels
+          .filter((p) => p.x < cx === left)
+          .sort((a, b) => a.y - b.y);
+        const ys = column.map((p) =>
+          Math.max(14, Math.min(h - labelHeight - 14, p.y - labelHeight / 2)),
+        );
+        for (let i = 1; i < ys.length; i++)
+          ys[i] = Math.max(ys[i], ys[i - 1] + gap);
+        if (ys.length)
+          ys[ys.length - 1] = Math.min(ys[ys.length - 1], h - labelHeight - 14);
+        for (let i = ys.length - 2; i >= 0; i--)
+          ys[i] = Math.min(ys[i], ys[i + 1] - gap);
+        column.forEach((p, i) => {
+          const labelX = left
+            ? Math.max(12, cx - radius - labelWidth - 30)
+            : Math.min(w - labelWidth - 12, cx + radius + 30);
+          const labelY = ys[i],
+            edge = left ? labelX + labelWidth : labelX;
+          ctx.globalAlpha = 0.72 * (scene.opacity ?? 1);
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(edge + (left ? 14 : -14), labelY + labelHeight / 2);
+          ctx.lineTo(edge, labelY + labelHeight / 2);
+          ctx.stroke();
+          ctx.globalAlpha = scene.opacity ?? 1;
+          ctx.fillStyle = "#091925ee";
+          ctx.beginPath();
+          ctx.roundRect(labelX, labelY, labelWidth, labelHeight, 5);
+          ctx.fill();
+          ctx.strokeStyle = p.color + "77";
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.name, labelX + 10, labelY + 16.5);
+        });
+      }
+      ctx.globalAlpha = 1;
+    }
     if (orbitTrack.length) {
       ctx.strokeStyle = "#ecc475";
       ctx.lineWidth = 2;
-      drawArc(ctx, orbitTrack, true, cx, cy, radius);
+      drawVisibleTrack(ctx, orbitTrack, cx, cy, radius);
       const position = orbitTrack[replay!.index];
       if (
         position &&

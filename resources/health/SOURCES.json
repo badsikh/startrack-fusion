@@ -1,0 +1,362 @@
+[
+  {
+    "path": "gande/satellite_autonomy_ground/satellite_autonomy/scripts/knowledge/volt_capacity_kunlunxing_v0.csv",
+    "sha256": "aa8aa8f61269210f7db8569c73d8d36e5af7c2c32bb269a17d838f4ab23dd069",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande/satellite_autonomy_ground/satellite_autonomy/scripts/knowledge/volt_capacity_santi_v0.csv",
+    "sha256": "5cc4d9a295ae55858370a658bc20ebfbc1e04b5ac81c0cf23d5cd468c21eae21",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande/satellite_autonomy_ground/satellite_autonomy/scripts/knowledge/volt_capacity_xingyunxing_v0.csv",
+    "sha256": "daf0be029abedb2a468fd8bbe32afabfa964661db3187f98472493a7100e95c8",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande/satellite_autonomy_ground/satellite_autonomy/scripts/utils/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande/satellite_autonomy_ground/satellite_autonomy/scripts/utils/extra_models.py",
+    "sha256": "a3846750dc301d19df319b2a433d0b1b742bcf6214d2019a4c032ac2b482bd45",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande/satellite_autonomy_ground/satellite_autonomy/scripts/utils/ic_utils_csv.py",
+    "sha256": "a72af77a31fa3f7696e642de0a4595e70e424ac85b53562ddddce84929f6aeed",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande/satellite_autonomy_ground/satellite_autonomy/scripts/utils/power_utils_csv.py",
+    "sha256": "2168dbbedfc1900de67082e1eff7656f5bebf03a0bc4147e8f71fde675d4b512",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande/satellite_autonomy_ground/satellite_autonomy/scripts/utils/read_utils.py",
+    "sha256": "0114ac0c57d2385e0ad57cbe88fe5718be403d430cda27368893dd8e6e2a4bfc",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande/satellite_autonomy_ground/satellite_autonomy/scripts/utils/static_utils.py",
+    "sha256": "ea486060ced1da25493a068bfb1c1a3da9164c1b089844e2a16b123d75fb8d1c",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande/satellite_autonomy_ground/satellite_autonomy/scripts/utils/text_utils.py",
+    "sha256": "77021a3944f19ba7b7402993c9286e28b6c7ef50e437e5898edea0944dbfd4ab",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande/skills/experience-distiller/scripts/distiller.py",
+    "sha256": "6c4eb818a22647b48c87a3322ce3e531cce513393cffda712a9ee41a2b2d993a",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/cache/__init__.py",
+    "sha256": "be2daf37b2d28daa753cd4bc7e7098e2efc813c7e7f059b4dd7c67431ae1d940",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/cache/cache_lookup.py",
+    "sha256": "ca2773c317d0fa87410fb407e943046406ed2079eeb9e083a21590821b67aecf",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/cache/reader.py",
+    "sha256": "863ba502db237a6bf675d0e6ead9880f97db786a297e2b5a2172921d72671b26",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/cache/schema.py",
+    "sha256": "ffc66286c08306073231afb40e04e19e5f9f2e5e2425f209450d4a937dd4aac9",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/cache/writer.py",
+    "sha256": "fd569f3e6495e2f059b413b956f14367a9e8fba7a1bbe438b471dd7727c7ba3a",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/configs/configs_q00_status_check.yaml",
+    "sha256": "f211bff99465a2b1a4665177a1bf1e6b9b2356596f2070a34e4b61efa3f4ffcb",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/configs/configs_q00_status_check_02.yaml",
+    "sha256": "f211bff99465a2b1a4665177a1bf1e6b9b2356596f2070a34e4b61efa3f4ffcb",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/anomaly_detection/anomaly_detection.py",
+    "sha256": "9f56d22d3cf2559b0e293e0ef6da73d20c45ad0803cec077daa0391a6eb60a11",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/battery_aging/battery_aging.py",
+    "sha256": "250ed65334100504ca40057be788ee1ea8d131248394aacb2e8f68ea3fcc912f",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/battery_balance/battery_balance.py",
+    "sha256": "eab6d5d3405b51fb4738fafeb05efd083b35d1d2336b2d12f3635e85af0abdc9",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/energy_crisis/energy_crisis.py",
+    "sha256": "792cfe28b67d37bd142c7f10b17c2e2487367cb6ce0dd2112b935437ddcce545",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/energy_predict/energy_predict.py",
+    "sha256": "dad9fd8844aa7dc2c2c26e9e8b1163f70162b573535062da01e5ff740cabcf25",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/experience-distiller/scripts/distiller.py",
+    "sha256": "6c4eb818a22647b48c87a3322ce3e531cce513393cffda712a9ee41a2b2d993a",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/power_safety/power_safety.py",
+    "sha256": "df76aa0a17677027539406c2aebbb721da7a0a819eb83f097aeb3a721fc35ab6",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/solar_degradation/solar_degradation.py",
+    "sha256": "9f8a5fe9c9ed28d3f149c6f2363f79f3c378db26d3488f936b9878a619997d14",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/system_status/system_status.py",
+    "sha256": "a7e0bf7bdb10049a0efc9a15352a95975f2204c618d368e74635da16e076da8d",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/telemetry_core/utils/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/telemetry_core/utils/extra_models.py",
+    "sha256": "ba0d557c92e00967ec216d6cf9e7ac316e79661d066fa3b671285c1dc344ee0b",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/telemetry_core/utils/read_utils.py",
+    "sha256": "15f0db0d49990b97f78c6dc1ca5cba5b106d90ee55bf8a3a58ad51aedcb3c9e9",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/telemetry_core/utils/static_utils.py",
+    "sha256": "ea486060ced1da25493a068bfb1c1a3da9164c1b089844e2a16b123d75fb8d1c",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/telemetry_core/utils/text_utils.py",
+    "sha256": "d4d2f694e37d826a236fb350b5e8580c60a1daa97602eab92f5f49568629e018",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/telemetry_core/utils/time_utils.py",
+    "sha256": "6449c8b29b043388e0db13e6a2ccc3d51e4a759b9e79256ffbd4ffcc842a62e0",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "gande_v2/skills/transponder_check/transponder_check.py",
+    "sha256": "13a299798429214952a623a6c01f31847e254e6f2b931d572281e06f69cecff0",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/battery_aging_assessment/contracts/raw_contract.schema.json",
+    "sha256": "df595cbbad132db74134fa2b542b94e10473d57aa7c0fa8108ae89622622901f",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/battery_aging_assessment/contracts/report_contract.yaml",
+    "sha256": "fe8a494276f173847c7876b84ebd8234fac36ae7f1859d3c62fde93b892ffd1d",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/battery_aging_assessment/scripts/generate_report.py",
+    "sha256": "9d36ee083965f73896405bca4306445a75ce88dd50e7b4ffbde5492f52075d26",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/battery_aging_assessment/templates/report.md",
+    "sha256": "695027b7a5e2cd9fb5201e3e772dabc13eed2a0084960ec3dc445cf0681f49ff",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/battery_balance_analysis/scripts/generate_battery_balance_report.py",
+    "sha256": "2fcb80b3f63cc73d98edfda41bb614ed28e27ef201b7caabc015694d5b46ef66",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/__init__.py",
+    "sha256": "e0584876890f065e97c91b6372fe11563763117f774525881e71e8658ef4b6a5",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/adapters.py",
+    "sha256": "df24bc060e251d3e6fb4d522a3f3f9f9dfe77e6e22769f12d6b3d6fa7da146ea",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/artifact_storage.py",
+    "sha256": "5ab70d7c9c81c1ee1422e4bf7ea6998f6b764b946e1e7aed224b2a5f18e2e00c",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/assessment_rule_registry.py",
+    "sha256": "776f07f8cc29b74c9b7ee26aa6e667dceee00d9d7e26635d9692c37d6f929859",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/charts.py",
+    "sha256": "1e97cc20971cd39543e1c9df4788e81a26ff4e750c3f03114e85a220f5018c28",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/confidence.py",
+    "sha256": "f88b94040de08b014f56dd754e6537fede8144b430317c499f79927bd816f39c",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/evaluator.py",
+    "sha256": "d1fbc78e5ced1c487bb375b3be5d470a40a4b180e886c10ae1023cb936a256ed",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/input_extractor.py",
+    "sha256": "8bcb5dd044a4139531d3d71d79af859da4e810a48b86cdff9d2a90c90fe57f4c",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/md_to_pdf.py",
+    "sha256": "b72bd47d3892ad59578bb4c67e51926f57bb63a97d730b4e23171cc9d1135183",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/measurement_counter_trend.py",
+    "sha256": "338e809eca125893e7e5d03eafd5d7762d0cd85f0faec1e86508ef2ef0a79c65",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/measurement_key_telemetry.py",
+    "sha256": "2ccc38d1f8c66c87777bd2783a58ef493a734bd1c8163d15f26971c3cab75440",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/methods.py",
+    "sha256": "6b9333de54a49a8baf37649dc8731175106b92f11f315de93516e4b35ee099d4",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/models.py",
+    "sha256": "6c7332ec01847054bb84abed42d709e368df8719a58ccb843b7242c8abc3bf4d",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/parameter_registry.py",
+    "sha256": "c445e96264dab0cedc5cf012f5b22e978fde0c225e5af772917248657b8b31fd",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/quality_gate.py",
+    "sha256": "c64d7f5c232c0db7db6f1334ed8e816444f9611e8f1e81da66eede1cbca2bf37",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/registry.py",
+    "sha256": "40a5d6210c00cae65fc81b2e87081ffbed3fe1eff887e1def9b183aa366d0be5",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/renderer.py",
+    "sha256": "505c9f424c1c38d7ea57845bfa92ea75496e803f4dab242498ec20e454836ac0",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/report_presentation.py",
+    "sha256": "8eef235161e00f4a7ed3a6dc776743651dacfb70ae591cb9d1b5d0909c0ca354",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/router_key_telemetry.py",
+    "sha256": "f13f73cf72797ad142d13a70538398ecc5aebc0d0171cd7a7f9f203f9284c729",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/rules/santi_01_assessment_rules.yaml",
+    "sha256": "5be6cd501104743cc6ea2156d34a2730fc1152903d2e80df21d35e55a0b4e511",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/rules/thermal_trend_layout_v1.json",
+    "sha256": "df1aee8f5f6f885865e84944dd08665868639d0d486ad8a6f8955755cd9c6298",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/spacecraft_key_parameters.py",
+    "sha256": "434b84afa8a9483b75bf9610e4e0b7b8dea7389c480308fd710c52b92378bb60",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/spacecraft_status_input.py",
+    "sha256": "74d08214fdde24993cca10b8f9a601dd0c304a75faed98459fd2d819329acbdd",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/spacecraft_status_report.py",
+    "sha256": "1168180ed5c96369a6df6bdaa434506c873ffdbe927966b4b1a4ae36e31fc0f0",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/subsystem_status.py",
+    "sha256": "e77291c796655d352f87312df0e3ecec35d4bba2b74a37a43d6ebed7bb8f4b2d",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/subsystem_templates.py",
+    "sha256": "d7443ffbff604363f87371e14ca38dd4d3621cee4ed6f885b20e24ec07ab6d38",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/thermal_key_telemetry.py",
+    "sha256": "65e3df8ebd53750db542500c5c1e0a96ac4ab7fbad7101b0aaf43e6efceb5d4c",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/report_methodologies/validator.py",
+    "sha256": "dfbb2925251ab589a038969a79d2f586d6988adbb98560ee4c1e8576ff3f79b7",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/solar_degradation_assessment/contracts/raw_contract.schema.json",
+    "sha256": "36e94a012643e662dcf5d986f261b0e5f64384d2f8ffa8495fbb07232b95a199",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/solar_degradation_assessment/contracts/report_contract.yaml",
+    "sha256": "9bcfcedc2f83715f2694e1cabe95fbab12a9084ab7ffef35be51418165e3673c",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/solar_degradation_assessment/scripts/generate_report.py",
+    "sha256": "6da31a96c5643b9c5aece3b32f1c5a618dd0c89b48b8a88d765ec035ca08c33d",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/skills/solar_degradation_assessment/templates/report.md",
+    "sha256": "a368d0555dd6ed52ce18629fa1ca8a0fe65a7b17ca60c4444b900677b78d2c5c",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  },
+  {
+    "path": "taiyi/templates/specialist_diagnostic_reports/蓄电池平衡专科诊断报告模板.md",
+    "sha256": "73880a6710d628dc5e2fa1979d87e799d915ea00867ac03c49fb9b78e888d8aa",
+    "origin": "zhizi supplied project; offline algorithm/config/template subset"
+  }
+]
