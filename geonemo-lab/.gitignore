@@ -1,0 +1,11 @@
+.venv/
+cache/
+vendor/
+weights/
+logs/
+outputs/
+__pycache__/
+*.pyc
+.ruff_cache/
+data/sentinel2/*
+!data/sentinel2/prepare.py

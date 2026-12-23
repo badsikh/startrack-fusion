@@ -1,5 +1,7 @@
 # StarTrack Fusion · 卫星地面工作台
 
+[工作台在线演示](https://startrack-fusion-demo-badsikh.gratefulox3.chatgpt.site/?v=workbench-2) · [遥感影像检索实验](geonemo-lab/) · [第 6 张切片的检索结果](geonemo-lab/examples/example.json)
+
 ## [打开新版工作台演示](https://startrack-fusion-demo-badsikh.gratefulox3.chatgpt.site/?v=workbench-2)
 
 手机和电脑均可直接打开，无需登录。首页可以拖动地球、跟踪六颗仿真卫星。电脑上的「工作台」在地球右侧，手机上向下滑动即可看到。
@@ -19,6 +21,18 @@
 公开演示在浏览器里执行仿真指令、保存会话和回执。三城排程和蓄电池报告使用项目算法预先算好的示例。演示操作仅影响本地沙盘。
 
 [下载离线演示文件](demo/index.html)（在 GitHub 文件页点 **Download raw file**，下载后用浏览器打开） · [仿真卫星操作步骤](docs/SERVER-FUSION.md#仿真卫星操作演示)
+
+## 遥感影像检索 · Clay v1.5 与 GeoNeMo MCP
+
+[独立实验目录](geonemo-lab/) 使用洛杉矶港和长滩港附近的 16 张 Sentinel-2B 影像切片。Clay v1.5 从每张切片的 10 个波段提取 1,024 维向量。选择参考图后，客户端通过 7 个只读 MCP 工具查目录、检索并返回相似影像。
+
+[![遥感检索实测画面，左侧选中第 6 张切片，右侧为第 9、10、7 张相似影像](geonemo-lab/examples/preview.jpg)](geonemo-lab/)
+
+例如，输入「找出和第 6 张切片最相似的 3 张影像」，实测依次返回第 9、10、7 张。可以点开结果并排比较、下载向量，或展开 MCP 调用记录。相似度只表示图像特征接近程度，不能据此确认船舶数量。
+
+无需安装就能查看 [检索过程和得分](geonemo-lab/examples/example.json)、[第 6 张的向量](geonemo-lab/examples/example-vector.json) 和 [推理记录](geonemo-lab/examples/inference.json)。影像包含经处理的 2021 年 Copernicus Sentinel 数据。
+
+遥感服务使用独立的 Python 环境和端口 `8201`，无需工作台账号或 API 密钥。上方的公开工作台演示未连接实验服务器。交互操作请按 [安装与远程演示说明](geonemo-lab/README.md) 启动或转发服务。
 
 ## 运行完整工作台
 
@@ -43,6 +57,7 @@ cp .env.example .env
 
 | 路径 | 用途 |
 | --- | --- |
+| [geonemo-lab/](geonemo-lab/) | 独立遥感实验，含 Sentinel-2 数据准备、Clay 编码、MCP 检索和演示页面 |
 | [source/console/src/fusion/](source/console/src/fusion/) | 工作台主界面、右侧对话、任务档案和结果面板 |
 | [source/console/src/pages/GroundStation/](source/console/src/pages/GroundStation/) | 三维地球、轨道和卫星交互 |
 | [teammate/startrack/](teammate/startrack/) | 对话调度、规划、排程和仿真接口 |

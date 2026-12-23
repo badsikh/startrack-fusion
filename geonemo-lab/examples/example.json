@@ -1,0 +1,64 @@
+{
+  "question": "找出和第 6 张切片最相似的 3 张影像",
+  "answer": "在 16 张切片中，和第6张最相似的依次是第9张（0.9679）、第10张（0.9269）、第7张（0.9269）。括号中为余弦相似度，已排除参考图本身。",
+  "query": {
+    "no": 6,
+    "id": "S2B_11SLT_20210826_0_L2A_r6400_c8448",
+    "datetime": "2021-08-26T18:45:01.136000Z",
+    "lat": 33.74675154296269,
+    "lon": -118.23337710591379,
+    "preview": "data/sentinel2/previews/S2B_11SLT_20210826_0_L2A_r6400_c8448.png"
+  },
+  "matches": [
+    {
+      "no": 9,
+      "id": "S2B_11SLT_20210826_0_L2A_r6656_c8192",
+      "datetime": "2021-08-26T18:45:01.136000Z",
+      "lat": 33.72338853686505,
+      "lon": -118.26067231000545,
+      "preview": "data/sentinel2/previews/S2B_11SLT_20210826_0_L2A_r6656_c8192.png",
+      "score": 0.9679135418878265
+    },
+    {
+      "no": 10,
+      "id": "S2B_11SLT_20210826_0_L2A_r6656_c8448",
+      "datetime": "2021-08-26T18:45:01.136000Z",
+      "lat": 33.72366747860909,
+      "lon": -118.23304679306908,
+      "preview": "data/sentinel2/previews/S2B_11SLT_20210826_0_L2A_r6656_c8448.png",
+      "score": 0.9269293090022206
+    },
+    {
+      "no": 7,
+      "id": "S2B_11SLT_20210826_0_L2A_r6400_c8704",
+      "datetime": "2021-08-26T18:45:01.136000Z",
+      "lat": 33.74702454399018,
+      "lon": -118.20574381688124,
+      "preview": "data/sentinel2/previews/S2B_11SLT_20210826_0_L2A_r6400_c8704.png",
+      "score": 0.9268715436141608
+    }
+  ],
+  "tools": [
+    "catalog_list_collections",
+    "catalog_search",
+    "catalog_get_record",
+    "retrieval_list_corpora",
+    "retrieval_list_artifacts",
+    "retrieval_contracts",
+    "retrieval_search"
+  ],
+  "collection": "s2-clay",
+  "count": 16,
+  "space": {
+    "id": "clay-v15-s2",
+    "dimension": 1024,
+    "model": "Clay v1.5 Sentinel-2",
+    "dtype": "float32",
+    "metric": "COSINE",
+    "query_types": [
+      "artifact"
+    ]
+  },
+  "profile": "clay-cosine",
+  "revision": "be5396ee88c526f70c2304b229dadedbc986c375d99a6b296cef60953583d0b8"
+}
